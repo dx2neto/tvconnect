@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02257C">
+<title>Connect Telecom</title>
+<style>
+/* ====== MARCA (trocar aqui) ====== */
+:root{
+  --brand:#02257C;        /* azul-marinho (provisório: cor da página de bloqueio do site) */
+  --brand-2:#0a3fd1;      /* azul vivo */
+  --accent:#19c3ff;       /* destaque */
+  --bg:#050b1f; --card:#0c1736; --line:rgba(255,255,255,.09);
+  --txt:#f3f6ff; --mut:#8fa0cf; --live:#ff3b5c;
+  --r:16px; --card-w:132px; --pad:18px;
+}
+body.tv{--card-w:210px;--pad:56px;--r:20px;font-size:22px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wordmark{font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:6px;line-height:1}
+.wordmark b{font-size:1.5em}.wordmark span{font-size:.62em;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
+.screen{display:none;min-height:100%}.screen.on{display:block}
+
+/* ====== LOGIN ====== */
+#login{position:relative;overflow:hidden;background:
+  radial-gradient(700px 500px at 100% 0,rgba(25,195,255,.28),transparent 60%),
+  radial-gradient(600px 500px at 0 100%,rgba(10,63,209,.55),transparent 60%),linear-gradient(160deg,#02257C,#030d2e 70%)}
+#login.on{display:flex;align-items:center;justify-content:center;padding:28px}
+.signal{position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;
+  border:1px solid rgba(25,195,255,.25);box-shadow:0 0 0 50px rgba(25,195,255,.05),0 0 0 110px rgba(25,195,255,.04),0 0 0 180px rgba(25,195,255,.03);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.7}}
+.lbox{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
+.lbox .wordmark{font-size:34px;margin-bottom:6px}
+.lbox h2{font-size:26px;font-weight:800;line-height:1.15}
+.lbox p{color:var(--mut);font-size:14px;margin-bottom:8px}
+.inp{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:0 16px;height:54px;transition:.2s}
+.inp:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(25,195,255,.15)}
+.inp svg{width:20px;height:20px;fill:var(--mut);flex:none}
+.inp input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:16px;height:100%}
+.btn{height:54px;border-radius:14px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.18s}
+.btn.main{background:linear-gradient(135deg,var(--brand-2),var(--accent));color:#021033;box-shadow:0 10px 30px rgba(25,195,255,.3)}
+.btn.main:active{transform:scale(.97)}
+.foot{margin-top:6px;text-align:center;font-size:12px;color:var(--mut)}
+
+/* ====== HOME ====== */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px var(--pad);
+  background:linear-gradient(180deg,rgba(5,11,31,.96),rgba(5,11,31,.0))}
+.top .wordmark{font-size:20px;flex:1}
+.ico{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.ico svg{width:20px;height:20px;fill:var(--txt)}
+.avatar{background:linear-gradient(135deg,var(--brand-2),var(--accent));font-weight:800;color:#021033}
+.hero{position:relative;margin:0 var(--pad);border-radius:calc(var(--r) + 6px);overflow:hidden;min-height:230px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:radial-gradient(500px 260px at 90% 0,rgba(25,195,255,.35),transparent 60%),linear-gradient(135deg,#0a3fd1,#02257C 70%);border:1px solid var(--line)}
+.hero .badge{align-self:flex-start;background:var(--live);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:5px 10px;border-radius:20px;display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.hero .badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.2}}
+.hero h3{font-size:28px;font-weight:800;line-height:1.1}
+.hero small{color:#cfe0ff;margin:6px 0 16px;font-size:13px}
+.hero .hlogo{position:absolute;right:20px;top:20px;width:92px;height:92px;border-radius:22px;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.hero .hlogo img{max-width:78%;max-height:78%}
+.hero .btn{height:48px;padding:0 22px;align-self:flex-start;background:#fff;color:var(--brand);font-weight:800}
+.sec{padding:26px var(--pad) 0}
+.sec h4{font-size:1.05em;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h4 a{font-size:.7em;color:var(--accent);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chip{flex:none;padding:9px 16px;border-radius:30px;background:rgba(255,255,255,.07);color:var(--mut);font-weight:700;font-size:.85em;border:1px solid transparent}
+.chip.on{background:var(--txt);color:var(--brand)}
+.rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:12px 8px 14px;margin:-8px -8px 0;scroll-snap-type:x proximity}
+.card{flex:none;width:var(--card-w);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 10px 10px;text-align:center;position:relative;outline:0;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card .lg{aspect-ratio:1;border-radius:calc(var(--r) - 4px);background:#fff;display:grid;place-items:center;margin-bottom:9px;overflow:hidden}
+.card .lg img{max-width:80%;max-height:80%;object-fit:contain}
+.card .lg.dark{background:#0a1331}
+.card .n{font-size:.78em;font-weight:700;line-height:1.2;height:2.4em;overflow:hidden}
+.card .no{position:absolute;top:8px;left:10px;font-size:.62em;font-weight:800;color:#021033;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 6px;z-index:2}
+.card:focus,.card:hover{transform:scale(1.07);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),0 18px 40px rgba(0,0,0,.5);z-index:5}
+.gridc{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:12px}
+.gridc .card{width:auto}
+body:not(.tv) .gridc{grid-template-columns:repeat(3,1fr);gap:10px}
+body:not(.tv) .gridc .card{padding:8px 6px}
+body:not(.tv) .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(7,14,38,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mut);padding:4px 14px}
+.nav button svg{width:24px;height:24px;fill:currentColor}.nav button.on{color:var(--accent)}
+#home{padding-bottom:96px}
+/* TV: menu lateral */
+body.tv #home{padding:0 0 40px 96px}
+body.tv .nav{position:fixed;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(7,14,38,.9);border-right:1px solid var(--line);z-index:30}
+body.tv .nav button{font-size:0;padding:14px;border-radius:18px;outline:0}
+body.tv .nav button svg{width:34px;height:34px}
+body.tv .nav button:focus{background:var(--accent);color:#021033}
+body.tv .hero{min-height:360px;padding:40px}body.tv .hero h3{font-size:54px}body.tv .hero .hlogo{width:150px;height:150px;right:40px;top:40px}
+body.tv .hero .btn{height:64px;font-size:22px;padding:0 36px}
+body.tv .btn:focus{box-shadow:0 0 0 4px var(--accent)}
+body.tv .top .ico{width:56px;height:56px}
+body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
+
+/* ====== PLAYER ====== */
+#play{position:fixed;inset:0;background:#000;z-index:50}
+#play video{width:100%;height:100%;object-fit:contain;background:#000}
+.pov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .35s}
+.pov.hide{opacity:0}
+.ptop{display:flex;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) var(--pad) 40px;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);pointer-events:auto}
+.ptop .info{flex:1}.ptop b{font-size:1.15em;display:block}.ptop small{color:var(--mut)}
+.ptop .live{background:var(--live);font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px}
+.pbot{padding:50px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.92),transparent);pointer-events:auto}
+.pbot .lab{padding:0 var(--pad) 8px;font-size:.78em;color:var(--mut);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pbot .rail{padding-left:var(--pad)}
+.pbot .card{width:calc(var(--card-w) * .72);padding:8px}
+.pbot .card.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pbot .card .n{display:none}
+.ploading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.spin{width:54px;height:54px;border:5px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<section class="screen" id="login">
+  <div class="signal"></div>
+  <form class="lbox" onsubmit="event.preventDefault();go('home')">
+    <div class="wordmark"><b>connect</b><span>telecom</span></div>
+    <h2>Sua TV ao vivo,<br>onde você estiver.</h2>
+    <p>Entre com seu usuário e senha de assinante.</p>
+    <label class="inp"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg><input placeholder="Usuário" autocomplete="username"></label>
+    <label class="inp"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg><input type="password" placeholder="Senha" autocomplete="current-password"></label>
+    <button class="btn main" type="submit">Entrar <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
+    <div class="foot">Problemas para entrar? Fale com a Connect Telecom.</div>
+  </form>
+</section>
+
+<!-- ========== HOME ========== -->
+<section class="screen" id="home">
+  <div class="top">
+    <div class="wordmark"><b>connect</b><span>telecom</span></div>
+    <button class="ico" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 4.5-4.5A4.5 4.5 0 0 1 9.5 14z"/></svg></button>
+    <button class="ico avatar">C</button>
+  </div>
+  <div class="hero" id="hero"></div>
+  <div class="sec"><div class="chips" id="chips"></div></div>
+  <div class="sec"><h4>Em destaque <a>Ver todos</a></h4><div class="rail" id="r1"></div></div>
+  <div class="sec"><h4>Todos os canais</h4><div class="gridc" id="r2"></div></div>
+  <nav class="nav">
+    <button class="on"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Início</button>
+    <button><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7v2H7v2h10v-2h-3v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H3V5h18z"/></svg>Canais</button>
+    <button><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5z"/></svg>Buscar</button>
+    <button><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Conta</button>
+  </nav>
+</section>
+
+<!-- ========== PLAYER ========== -->
+<section class="screen" id="play">
+  <video id="v" autoplay playsinline></video>
+  <div class="ploading" id="pl"><div class="spin"></div></div>
+  <div class="pov" id="pov">
+    <div class="ptop">
+      <button class="ico" onclick="go('home')" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <div class="info"><b id="pt">—</b><small id="ps"></small></div><span class="live">AO VIVO</span>
+    </div>
+    <div class="pbot"><div class="lab">Trocar de canal</div><div class="rail" id="zap"></div></div>
+  </div>
+</section>
+
+<script src="/vendor/hls.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+if(q.get('tv')==='1'||innerWidth>=1500)document.body.classList.add('tv');
+let CH=[],CUR=null,hls=null,hideT=null;
+const card=c=>`<div class="card" tabindex="0" data-u="${c.uid}"><span class="no">${c.number||''}</span><div class="lg">${c.logo?`<img src="${c.logo}" loading="lazy" onerror="this.remove()">`:''}</div><div class="n">${c.name}</div></div>`;
+async function boot(){
+  const d=await (await fetch('/api/channels?key='+(q.get('key')||'teste123'))).json();
+  CH=d.channels;
+  const f=CH.find(c=>/globo/i.test(c.name))||CH[0];
+  $('hero').innerHTML=`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>AO VIVO</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ Assistir agora</button>`;
+  const cats=['Todos',...new Set(CH.map(c=>c.group))];
+  $('chips').innerHTML=cats.map((c,i)=>`<button class="chip${i?'':' on'}" tabindex="0">${c}</button>`).join('');
+  $('r1').innerHTML=CH.slice(0,14).map(card).join('');
+  $('r2').innerHTML=CH.map(card).join('');
+  document.body.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)play(c.dataset.u)});
+  route();
+}
+function go(r){location.hash='#/'+r}
+function route(){
+  const h=location.hash.replace('#/','')||'login';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  if(h.startsWith('play/')){$('play').classList.add('on');startPlay(h.split('/')[1]);}
+  else{stop();$(h==='home'?'home':'login').classList.add('on');}
+}
+addEventListener('hashchange',route);
+function play(u){location.hash='#/play/'+u}
+function startPlay(u){
+  const c=CH.find(x=>x.uid===u);if(!c)return;CUR=c;
+  $('pt').textContent=c.name;$('ps').textContent='Canal '+c.number+' · '+c.group;$('pl').style.display='grid';
+  $('zap').innerHTML=CH.map(x=>card(x).replace('class="card"','class="card'+(x.uid===u?' cur':'')+'"')).join('');
+  const el=$('zap').querySelector('.cur');if(el)el.scrollIntoView({inline:'center',block:'nearest'});
+  const src='/s/'+encodeURIComponent(q.get('key')||'teste123')+'/'+u+'.m3u8',v=$('v');
+  if(hls){hls.destroy();hls=null}
+  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:12});hls.loadSource(src);hls.attachMedia(v);hls.on(Hls.Events.FRAG_BUFFERED,()=>$('pl').style.display='none');hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}))}
+  else{v.src=src;v.play().catch(()=>{})}
+  poke();
+}
+function stop(){if(hls){hls.destroy();hls=null}const v=$('v');v.pause();v.removeAttribute('src')}
+function poke(){$('pov').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>$('pov').classList.add('hide'),4500)}
+$('play').addEventListener('pointermove',poke);$('play').addEventListener('click',e=>{if(!e.target.closest('.card,.ico'))poke()});
+/* navegação por controle remoto (setas) */
+addEventListener('keydown',e=>{
+  const K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='Escape'||e.key==='Backspace'&&!/INPUT/.test(document.activeElement.tagName)){if(location.hash.startsWith('#/play'))go('home');return}
+  if(location.hash.startsWith('#/play')){poke();if(e.key==='ChannelUp'||e.key==='PageUp')return zap(1);if(e.key==='ChannelDown'||e.key==='PageDown')return zap(-1)}
+  if(!K[e.key])return;const [dx,dy]=K[e.key],a=document.activeElement;
+  const root=location.hash.startsWith('#/play')?$('play'):$('home');
+  const items=[...root.querySelectorAll('[tabindex="0"],.nav button')].filter(x=>x.offsetParent);
+  if(!items.includes(a)){(items[0]||{focus(){}}).focus();return e.preventDefault()}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  items.forEach(n=>{if(n===a)return;const b=n.getBoundingClientRect(),x=b.left+b.width/2-cx,y=b.top+b.height/2-cy;
+    if(dx&&Math.sign(x)!==dx||dy&&Math.sign(y)!==dy)return;const s=(dx?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3);if(s<bs){bs=s;best=n}});
+  if(best){best.focus({preventScroll:false});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
+});
+addEventListener('keydown',e=>{if(e.key==='Enter'){const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u)}});
+function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);const n=CH[(i+d+CH.length)%CH.length];play(n.uid)}
+boot();
+</script>
+</body>
+</html>

@@ -155,6 +155,9 @@ http.createServer(async (rq, rs) => {
         return rs.end(fs.readFileSync(fp));
       }
     }
+    if (u.pathname === '/app') {
+      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8'));
+    }
     // painel admin
     if (u.pathname === '/' || u.pathname === '/admin') {
       const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
