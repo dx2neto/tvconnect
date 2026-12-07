@@ -4,3 +4,5 @@ config.json
 painel.png
 public/*.png
 *.log
+app-*.png
+shot.js

@@ -144,6 +144,17 @@ http.createServer(async (rq, rs) => {
       const target = `${API}/media/n/${uid}/a/playlist.m3u8?ch=${uid}&t=${encodeURIComponent(st.token)}`;
       rs.writeHead(302, { location: target }); return rs.end();
     }
+    // estáticos do painel (ex.: /vendor/hls.min.js)
+    if (parts[0] === 'vendor' || parts[0] === 'assets') {
+      const safe = parts.map(p => p.replace(/[^\w.@-]/g, '')).join('/');
+      const fp = path.join(__dirname, 'public', safe);
+      if (fp.startsWith(path.join(__dirname, 'public')) && fs.existsSync(fp)) {
+        const ext = path.extname(fp).toLowerCase();
+        const ct = ext === '.js' ? 'application/javascript' : ext === '.css' ? 'text/css' : ext === '.png' ? 'image/png' : 'application/octet-stream';
+        rs.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=86400' });
+        return rs.end(fs.readFileSync(fp));
+      }
+    }
     // painel admin
     if (u.pathname === '/' || u.pathname === '/admin') {
       const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
