@@ -1,0 +1,9 @@
+{
+  "apiBase": "https://tv.cnnct.net.br",
+  "port": 8080,
+  "publicBase": "http://SEU_IP_OU_DOMINIO:8080",
+  "channelsTtl": 300,
+  "subscribers": {
+    "troque-por-uma-chave-aleatoria": { "username": "USUARIO", "password": "SENHA" }
+  }
+}
