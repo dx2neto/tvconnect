@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect TV — Painel</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg2:#121829; --card:#161d31; --line:#232c45;
+    --txt:#e8edf7; --mut:#8a96b0; --mut:#8a96b0; --brand:#2d6cff; --brand2:#5a8bff; --ok:#1fbb86; --ok:#1fbb86;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:
+    radial-gradient(1200px 600px at 80% -10%,#17233f 0,transparent 60%),var(--bg);
+    background:radial-gradient(1100px 520px at 85% -15%,#17233f 0,transparent 60%),var(--bg);
+    color:var(--txt);min-height:100vh}
+  header{display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(45,108,255,.08),transparent)}
+  .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--brand),#8a5cff);
+    display:grid;place-items:center;font-weight:800;box-shadow:0 6px 20px rgba(45,108,255,.4)}
+  .logo svg{width:24px;height:24px;fill:#fff}
+  h1{font-size:18px;margin:0;letter-spacing:.2px}
+  h1 span{color:var(--mut);font-weight:500}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 28px 60px}
+  .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:22px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  input,select{background:var(--card);border:1px solid var(--line);color:var(--txt);
+    padding:11px 13px;border-radius:10px;font-size:14px;min-width:220px;outline:none}
+  input:focus{border-color:var(--brand)}
+  .btn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0;color:#fff;
+    padding:12px 18px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px}
+  .link{flex:1;min-width:320px}
+  .linkbox{display:flex;gap:8px}
+  .linkbox input{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--brand2)}
+  .copy{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:0 16px;cursor:pointer;font-weight:600}
+  .stats{display:flex;gap:14px;margin:4px 0 24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;min-width:140px}
+  .stat b{display:block;font-size:26px}
+  .stat small{color:var(--mut)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+  .ch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+    text-align:center;transition:.15s;position:relative;overflow:hidden}
+  .ch:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .ch .num{position:absolute;top:8px;left:10px;font-size:11px;color:var(--mut);font-weight:700}
+  .ch .logo{width:68px;height:68px;margin:6px auto 10px;border-radius:12px;background:#0d1322;
+    display:grid;place-items:center;overflow:hidden}
+  .ch .logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .ch .nm{font-size:13px;font-weight:600;line-height:1.25;height:33px;overflow:hidden}
+  .ch .gp{margin-top:8px;font-size:10px;color:var(--brand2);background:rgba(45,108,255,.12);
+    display:inline-block;padding:3px 9px;border-radius:20px}
+  .muted{color:var(--mut)}
+  .hint{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7v2H7v2h10v-2h-3v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H3V5h18z"/></svg></div>
+  <h1>Connect TV <span>· Painel de Listas</span></h1>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <div class="field">
+      <label>Assinante (chave)</label>
+      <input id="key" value="teste123" placeholder="chave do assinante">
+    </div>
+    <div class="field"><label>&nbsp;</label><button class="btn" onclick="load()">Carregar canais</button></div>
+    <div class="field link">
+      <label>Link da lista M3U</label>
+      <div class="linkbox">
+        <input id="url" readonly value="">
+        <button class="copy" onclick="copy()">Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="count">—</b><small>Canais ativos</small></div>
+    <div class="stat"><b id="groups">—</b><small>Categorias</small></div>
+    <div class="stat"><b style="color:var(--ok)">● online</b><small>Autenticação automática</small></div>
+  </div>
+
+  <div class="grid" id="grid"><p class="muted">Clique em “Carregar canais”.</p></div>
+  <p class="hint">As URLs de stream da lista apontam para o próprio servidor, que injeta um token fresco a cada play — a lista nunca expira.</p>
+</div>
+<script>
+async function load(){
+  const key=document.getElementById('key').value.trim();
+  const grid=document.getElementById('grid');
+  grid.innerHTML='<p class="muted">Carregando…</p>';
+  try{
+    const r=await fetch('/api/channels?key='+encodeURIComponent(key));
+    const d=await r.json();
+    if(!r.ok){grid.innerHTML='<p class="muted">Erro: '+(d.error||r.status)+'</p>';return;}
+    document.getElementById('url').value=d.playlist;
+    document.getElementById('count').textContent=d.count;
+    const gs=new Set(d.channels.map(c=>c.group));
+    document.getElementById('groups').textContent=gs.size;
+    grid.innerHTML=d.channels.map(c=>`
+      <div class="ch">
+        <div class="num">${c.number||''}</div>
+        <div class="logo">${c.logo?`<img src="${c.logo}" loading="lazy" onerror="this.style.display='none'">`:'📺'}</div>
+        <div class="nm">${c.name}</div>
+        <div class="gp">${c.group}</div>
+      </div>`).join('');
+  }catch(e){grid.innerHTML='<p class="muted">Falha: '+e.message+'</p>';}
+}
+function copy(){const u=document.getElementById('url');u.select();document.execCommand('copy');}
+load();
+</script>
+</body>
+</html>

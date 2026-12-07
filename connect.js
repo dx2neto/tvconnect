@@ -144,6 +144,22 @@ http.createServer(async (rq, rs) => {
       const target = `${API}/media/n/${uid}/a/playlist.m3u8?ch=${uid}&t=${encodeURIComponent(st.token)}`;
       rs.writeHead(302, { location: target }); return rs.end();
     }
+    // painel admin
+    if (u.pathname === '/' || u.pathname === '/admin') {
+      const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(html);
+    }
+    // API p/ o painel: lista de canais em JSON
+    if (u.pathname === '/api/channels') {
+      const key = u.searchParams.get('key');
+      const ch = await getChannels(key);
+      const list = ch.filter(c => (!c.status || c.status === 'on') && c.hls).map(c => ({
+        uid: c.uid, name: c.name, number: c.number,
+        logo: c.logo ? (c.logo.startsWith('http') ? c.logo : API + c.logo) : '',
+        group: (c.categories_names && c.categories_names[0] && c.categories_names[0].name) || 'Connect TV',
+      }));
+      return send(rs, 200, { count: list.length, playlist: `${PUBLIC}/playlist.m3u?key=${encodeURIComponent(key)}`, channels: list });
+    }
     send(rs, 404, { error: 'not found' });
   } catch (e) {
     send(rs, e.code === 404 ? 404 : 502, { error: String(e.message || e) });

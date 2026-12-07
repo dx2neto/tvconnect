@@ -1,3 +1,6 @@
 node_modules/
 config.json
 *.m3u
+painel.png
+public/*.png
+*.log
