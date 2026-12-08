@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#02257C">
-<title>Connect Telecom</title>
+<title>Connect TV</title>
+<link rel="icon" href="/assets/icon.png">
 <style>
 /* ====== MARCA (trocar aqui) ====== */
 :root{
-  --brand:#02257C;        /* azul-marinho (provisório: cor da página de bloqueio do site) */
-  --brand-2:#0a3fd1;      /* azul vivo */
-  --accent:#19c3ff;       /* destaque */
+  --brand:#02257C;        /* azul-marinho (fundo do logo / página do site) */
+  --brand-2:#0091ff;      /* azul do logo */
+  --accent:#3bb1ff;       /* azul claro do logo */
+  --pink:#ec268f;         /* rosa do logo */
   --bg:#050b1f; --card:#0c1736; --line:rgba(255,255,255,.09);
-  --txt:#f3f6ff; --mut:#8fa0cf; --live:#ff3b5c;
+  --txt:#f3f6ff; --mut:#8fa0cf; --live:#ec268f;
   --r:16px; --card-w:132px; --pad:18px;
 }
 body.tv{--card-w:210px;--pad:56px;--r:20px;font-size:22px}
@@ -20,6 +22,12 @@ body.tv{--card-w:210px;--pad:56px;--r:20px;font-size:22px}
 html,body{height:100%}
 body{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.brandlogo{display:block;height:44px;width:auto;object-fit:contain}
+.lbox .brandlogo{height:92px;margin:0 0 8px -4px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+.top .brandlogo{flex:none}
+body.tv .top .brandlogo{height:62px}
+.top{justify-content:space-between}
+.top .sp{flex:1}
 .wordmark{font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:6px;line-height:1}
 .wordmark b{font-size:1.5em}.wordmark span{font-size:.62em;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
 .screen{display:none;min-height:100%}.screen.on{display:block}
@@ -33,7 +41,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   border:1px solid rgba(25,195,255,.25);box-shadow:0 0 0 50px rgba(25,195,255,.05),0 0 0 110px rgba(25,195,255,.04),0 0 0 180px rgba(25,195,255,.03);animation:breathe 6s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.06);opacity:.7}}
 .lbox{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
-.lbox .wordmark{font-size:34px;margin-bottom:6px}
 .lbox h2{font-size:26px;font-weight:800;line-height:1.15}
 .lbox p{color:var(--mut);font-size:14px;margin-bottom:8px}
 .inp{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:0 16px;height:54px;transition:.2s}
@@ -41,14 +48,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .inp svg{width:20px;height:20px;fill:var(--mut);flex:none}
 .inp input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:16px;height:100%}
 .btn{height:54px;border-radius:14px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.18s}
-.btn.main{background:linear-gradient(135deg,var(--brand-2),var(--accent));color:#021033;box-shadow:0 10px 30px rgba(25,195,255,.3)}
+.btn.main{background:linear-gradient(135deg,var(--brand-2),var(--accent));color:#021033;box-shadow:0 10px 30px rgba(59,177,255,.3)}
 .btn.main:active{transform:scale(.97)}
 .foot{margin-top:6px;text-align:center;font-size:12px;color:var(--mut)}
 
 /* ====== HOME ====== */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px var(--pad);
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) var(--pad) 10px;
   background:linear-gradient(180deg,rgba(5,11,31,.96),rgba(5,11,31,.0))}
-.top .wordmark{font-size:20px;flex:1}
 .ico{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center}
 .ico svg{width:20px;height:20px;fill:var(--txt)}
 .avatar{background:linear-gradient(135deg,var(--brand-2),var(--accent));font-weight:800;color:#021033}
@@ -119,7 +125,7 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 <section class="screen" id="login">
   <div class="signal"></div>
   <form class="lbox" onsubmit="event.preventDefault();go('home')">
-    <div class="wordmark"><b>connect</b><span>telecom</span></div>
+    <img class="brandlogo" src="/assets/logo.png" alt="Connect">
     <h2>Sua TV ao vivo,<br>onde você estiver.</h2>
     <p>Entre com seu usuário e senha de assinante.</p>
     <label class="inp"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg><input placeholder="Usuário" autocomplete="username"></label>
@@ -132,7 +138,7 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 <!-- ========== HOME ========== -->
 <section class="screen" id="home">
   <div class="top">
-    <div class="wordmark"><b>connect</b><span>telecom</span></div>
+    <img class="brandlogo" src="/assets/logo.png" alt="Connect"><span class="sp"></span>
     <button class="ico" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 4.5-4.5A4.5 4.5 0 0 1 9.5 14z"/></svg></button>
     <button class="ico avatar">C</button>
   </div>
