@@ -41,7 +41,17 @@ Permissão: `chmod 600 config.json`.
 - `https://tvconnect.com.br/app` abre o app
 - `https://tvconnect.com.br/admin` pede usuário e senha
 
-## 7. Pontos de atenção
+## 7. Painel ADM (telemetria)
+- `https://tvconnect.com.br/admin` mostra a qualidade de cada cliente (paradas, tempo para abrir,
+  falhas, rede), os canais mais problemáticos, as playlists M3U e permite publicar um aviso nos apps.
+- Os dados ficam em `/www/wwwroot/tvconnect/data/` (14 dias). O usuário do Node precisa poder
+  escrever nessa pasta e em `config.json`. Para guardar em outro lugar, use a variável `DATA_DIR`.
+- Os apps enviam a telemetria para `https://tvconnect.com.br/api/telemetry`. Se o seu proxy
+  limitar o tamanho ou a taxa de requisições, libere essa rota.
+- Privacidade (LGPD): a telemetria guarda usuário, canal, aparelho e métricas de qualidade; não guarda
+  senha nem IP. Cite isso na política de privacidade exigida pelas lojas.
+
+## 8. Pontos de atenção
 - Libere a porta 80 e 443 no firewall do aaPanel e no da nuvem. A 8080 não precisa ficar aberta.
 - Se o proxy reverso do aaPanel tiver cache ligado, desligue-o para
   `/s/` e `/playlist.m3u`.

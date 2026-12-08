@@ -27,6 +27,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top .brandlogo{flex:none}
 body.tv .top .brandlogo{height:62px}
 .top{justify-content:space-between}
+.notice{display:none;margin:4px var(--pad) 6px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.4;align-items:center;gap:12px;background:rgba(59,177,255,.14);border:1px solid rgba(59,177,255,.35)}
+.notice.on{display:flex}.notice span{flex:1}.notice.warn{background:rgba(255,176,32,.13);border-color:rgba(255,176,32,.4)}.notice.bad{background:rgba(255,77,94,.14);border-color:rgba(255,77,94,.45)}
+.notice button{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
 .top .sp{flex:1}
 .wordmark{font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:6px;line-height:1}
 .wordmark b{font-size:1.5em}.wordmark span{font-size:.62em;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
@@ -193,6 +196,7 @@ body.tv .sheet{border-radius:22px}
     <button class="ico" aria-label="Buscar" onclick="openSearch()"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 4.5-4.5A4.5 4.5 0 0 1 9.5 14z"/></svg></button>
     <button class="ico avatar" id="av" onclick="openAccount()">C</button>
   </div>
+  <div class="notice" id="notice" role="status"><span id="ntx"></span><button aria-label="Fechar" onclick="closeNotice()">×</button></div>
   <div class="hero" id="hero"></div>
   <div class="sec"><div class="chips" id="chips"></div></div>
   <div id="rails"></div>
@@ -307,7 +311,7 @@ const ME={d:null,u:null,dirty:false,
   setPref(k,v){this.d.set[k]=v;this.save()},
   clear(){this.d=this.empty();this.save()}
 };
-addEventListener('pagehide',()=>ME.d&&ME.save());
+addEventListener('pagehide',()=>{ME.d&&ME.save();if(typeof SP!=='undefined'&&SP.h)TM.flush(SP,false)});
 const byUid=u=>CH.find(c=>c.uid===u);
 /* "Para voce": horario do dia (+-1h), dia util x fim de semana, frequencia, recencia e favoritos */
 function forYou(){
@@ -325,7 +329,13 @@ function renderGrid(){
   $('r2').innerHTML=l.map(c=>card(c)).join('');
   $('gcap').textContent=Object.keys(ME.d.use).length?'· seus canais primeiro':''}
 const rail=(t,l,why)=>l.length?`<div class="sec"><h4>${t}</h4><div class="rail">${l.map(c=>card(c,why&&why[c.uid])).join('')}</div></div>`:'';
-function buildHome(){
+/* ---- Aviso da operadora (definido no painel ADM) ---- */
+let NID=0;
+async function loadNotice(){if(!TM.base)return;try{const r=await fetch(TM.base+'/api/notice',{cache:'no-store'});const n=await r.json(),el=$('notice');
+  if(!n.id||localStorage.getItem('cn_notice')==String(n.id)){el.classList.remove('on');return}
+  NID=n.id;$('ntx').textContent=n.text;el.className='notice on'+(n.level==='warn'?' warn':n.level==='bad'?' bad':'')}catch{}}
+function closeNotice(){localStorage.setItem('cn_notice',String(NID));$('notice').classList.remove('on')}
+function buildHome(){loadNotice();
   const s=S.get();$('av').textContent=(s&&s.user?s.user[0]:'C').toUpperCase();
   const last=ME.d.last&&byUid(ME.d.last),f=last||CH.find(c=>/globo/i.test(c.name))||CH[0];if(!f)return;
   $('hero').innerHTML=`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>${last?'CONTINUAR ASSISTINDO':'AO VIVO'}</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ ${last?'Continuar':'Assistir agora'}</button>`;
@@ -422,9 +432,28 @@ addEventListener('hashchange',route);
 function play(u){tried=false;closeSearch();go('play/'+u)}
 const QK='connect.quality';   /* 'auto' | 'hd' | 'eco' */
 function note(t){const n=$('pnote');n.textContent=t||'';n.classList.toggle('on',!!t)}
+/* ---- Telemetria de qualidade (anonima por design: sem IP, sem senha) ---- */
+const TM={
+  base:(()=>{if(window.CONNECT_TELEMETRY!==undefined)return window.CONNECT_TELEMETRY;
+    if(location.protocol==='file:')return'';
+    if(location.hostname==='localhost'&&!location.port)return'https://tvconnect.com.br';   /* app nativo (Capacitor) */
+    return location.origin})(),
+  send(o){if(!this.base)return;try{const b=JSON.stringify(o);
+    if(navigator.sendBeacon&&navigator.sendBeacon(this.base+'/api/telemetry',new Blob([b],{type:'text/plain'})))return;
+    fetch(this.base+'/api/telemetry',{method:'POST',body:b,keepalive:true,headers:{'content-type':'text/plain'}}).catch(()=>{})}catch{}},
+  dev(){return document.body.classList.contains('tv')?'tv':window.Capacitor?'app':/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'web'},
+  flush(sp,fail,keep){const s=sp.st,su=S.get();if(!s||!su||!sp.u||s.sent)return;
+    const b=s.base||(s.base={stalls:0,stallMs:0,sw:0,play:0}),w=s.play-b.play;
+    if(w<3&&!fail)return;const x=sp.stats()||{};
+    this.send({user:su.user,ch:sp.u,name:(CUR&&CUR.name)||'',dev:this.dev(),plat:window.Capacitor?window.Capacitor.getPlatform():'web',
+      ttff:s.ttffSent?null:s.ttff,stalls:s.stalls-b.stalls,stallMs:s.stallMs-b.stallMs,sw:s.switches-b.sw,watch:w,h:x.h,bw:x.bw,
+      net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:'1'});
+    if(s.ttff!=null)s.ttffSent=1;
+    if(keep){b.stalls=s.stalls;b.stallMs=s.stallMs;b.sw=s.switches;b.play=s.play}else s.sent=1}
+};
 const SP={
   h:null,v:null,u:null,st:null,on:null,tick:null,wt:null,
-  reset(){this.st={watch:0,t0:Date.now(),stalls:0,stallMs:0,waitAt:0,lastStall:0,recent:[],netRetry:0,mediaRetry:0,switches:0,ttff:null,sync:3,audio:false}},
+  reset(){this.st={watch:0,t0:Date.now(),stalls:0,stallMs:0,waitAt:0,lastStall:0,recent:[],netRetry:0,mediaRetry:0,switches:0,ttff:null,sync:3,audio:false,play:0,sent:0}},
   net(){const c=navigator.connection||{};return{slow:/(^|-)(2g|3g)$/.test(c.effectiveType||'')||!!c.saveData,tv:document.body.classList.contains('tv')}},
   cfg(){const n=this.net();return{
     enableWorker:true,lowLatencyMode:false,startLevel:-1,
@@ -460,6 +489,7 @@ const SP={
     if(warm&&h.levels.length)parsed();
   },
   stop(){
+    if(this.st&&this.h)TM.flush(this,false);
     if(ME.d)ME.save();
     clearInterval(this.tick);clearTimeout(this.wt);
     if(this.v&&this.on)for(const k in this.on)this.v.removeEventListener(k,this.on[k]);
@@ -487,6 +517,7 @@ const SP={
     if(s.recent.length>=3&&(localStorage.getItem(QK)||'auto')==='auto'&&h.currentLevel>0)h.autoLevelCapping=h.currentLevel-1;
   },
   onTick(){const h=this.h,s=this.st;if(!h)return;
+    if(s.ttff!=null&&!this.v.paused&&!document.hidden){s.play++;if(s.play%600===0)TM.flush(this,false,true)}
     if(s.ttff!=null&&!this.v.paused&&!document.hidden&&ME.d){ME.tick(this.u,1);s.watch++;if(s.watch===20)ME.seen(this.u);else if(ME.dirty&&s.watch%10===0)ME.save()}
     if(s.ttff!=null&&s.stalls===0&&Date.now()-s.t0>10000&&h.config.maxBufferLength<30)h.config.maxBufferLength=30;   /* estavel: aumenta o buffer */
     if(h.autoLevelCapping>=0&&Date.now()-s.lastStall>30000)h.autoLevelCapping=-1;                                   /* estavel: libera a qualidade de novo */
@@ -501,7 +532,7 @@ const SP={
       if(s.mediaRetry===0){s.mediaRetry++;h.recoverMediaError();return}
       if(s.mediaRetry===1){s.mediaRetry++;h.swapAudioCodec();h.recoverMediaError();return}}
     this.fail()},
-  fail(){note('');$('pl').style.display='none';$('perr').classList.add('on')},
+  fail(){TM.flush(this,true);note('');$('pl').style.display='none';$('perr').classList.add('on')},
   stats(){const h=this.h,v=this.v,s=this.st;if(!h)return null;const l=h.levels[h.currentLevel]||{};let ahead=0;
     try{for(let i=0;i<v.buffered.length;i++)if(v.currentTime>=v.buffered.start(i)&&v.currentTime<=v.buffered.end(i))ahead=v.buffered.end(i)-v.currentTime}catch{}
     return{h:l.height||0,br:l.bitrate||0,bw:h.bandwidthEstimate||0,buf:ahead,lat:isFinite(h.latency)?h.latency:null,stalls:s.stalls,stallMs:s.stallMs,sw:s.switches,ttff:s.ttff,cap:h.autoLevelCapping,mbl:h.config.maxBufferLength,sync:h.config.liveSyncDurationCount,nlev:h.levels.length,audio:s.audio}},

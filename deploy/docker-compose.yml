@@ -5,10 +5,12 @@ services:
     environment:
       PUBLIC_BASE: https://tvconnect.com.br
       CONFIG_PATH: /config/config.json
+      DATA_DIR: /appdata
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no arquivo .env}
     volumes:
-      - ./config:/config:ro
+      - ./config:/config            # o painel ADM grava playlists aqui
+      - appdata:/appdata            # telemetria e avisos (14 dias)
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -18,3 +20,4 @@ services:
       - caddy_data:/data
 volumes:
   caddy_data:
+  appdata:

@@ -133,6 +133,78 @@ if (process.argv[2] === '--dump') {
   return;
 }
 
+// ---- Telemetria e avisos (painel ADM) -------------------------------------
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const CFG_PATH = process.env.CONFIG_PATH || path.join(__dirname, 'config.json');
+const KEEP_MS = 14 * 86400e3;                 // guarda 14 dias de historico
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
+const TM_FILE = path.join(DATA_DIR, 'telemetry.jsonl');
+const NOTICE_FILE = path.join(DATA_DIR, 'notice.json');
+let TM = [];                                   // registros de sessoes de reproducao
+try {
+  TM = fs.readFileSync(TM_FILE, 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } })
+    .filter(r => r && r.at > Date.now() - KEEP_MS);
+  fs.writeFileSync(TM_FILE, TM.map(r => JSON.stringify(r)).join('\n') + (TM.length ? '\n' : ''));
+} catch {}
+let NOTICE = { id: 0, text: '', level: 'info', active: false };
+try { NOTICE = JSON.parse(fs.readFileSync(NOTICE_FILE, 'utf8')); } catch {}
+
+const num = (v, max) => { v = Number(v); return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0; };
+const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+const rate = new Map();                        // limite simples por IP: 60 envios / minuto
+function limited(ip) {
+  const t = Date.now(), r = rate.get(ip) || { t, n: 0 };
+  if (t - r.t > 60000) { r.t = t; r.n = 0 }
+  r.n++; rate.set(ip, r);
+  if (rate.size > 5000) for (const [k, v] of rate) if (t - v.t > 60000) rate.delete(k);
+  return r.n > 60;
+}
+function addTelemetry(b) {
+  const w = num(b.watch, 86400), st = num(b.stallMs, 86400e3);
+  const r = {
+    at: Date.now(), user: txt(b.user, 60).toLowerCase(), ch: txt(b.ch, 40), name: txt(b.name, 60),
+    dev: ['tv', 'mobile', 'web', 'app'].includes(b.dev) ? b.dev : 'web', plat: txt(b.plat, 20),
+    ttff: b.ttff == null ? null : num(b.ttff, 120000), stalls: num(b.stalls, 1000), stallMs: st,
+    sw: num(b.sw, 1000), watch: w, h: num(b.h, 4320), bw: num(b.bw, 1e10), net: txt(b.net, 12),
+    fail: b.fail ? 1 : 0, v: txt(b.v, 12),
+  };
+  if (!r.user || (r.watch < 3 && !r.fail)) return false;
+  TM.push(r);
+  if (TM.length > 60000) TM = TM.slice(-50000);
+  fs.appendFile(TM_FILE, JSON.stringify(r) + '\n', () => {});
+  return true;
+}
+// resumo por cliente numa janela de horas
+function summarize(hours) {
+  const since = Date.now() - hours * 3600e3, by = new Map();
+  for (const r of TM) {
+    if (r.at < since) continue;
+    const u = by.get(r.user) || { user: r.user, sessions: 0, watch: 0, stalls: 0, stallMs: 0, fails: 0, ttffSum: 0, ttffN: 0, bwSum: 0, bwN: 0, hSum: 0, hN: 0, last: 0, dev: '', net: '', chans: {} };
+    u.sessions++; u.watch += r.watch; u.stalls += r.stalls; u.stallMs += r.stallMs; u.fails += r.fail;
+    if (r.ttff != null) { u.ttffSum += r.ttff; u.ttffN++ }
+    if (r.bw) { u.bwSum += r.bw; u.bwN++ }
+    if (r.h) { u.hSum += r.h; u.hN++ }
+    if (r.at >= u.last) { u.last = r.at; u.dev = r.dev; u.net = r.net }
+    if (r.name) u.chans[r.name] = (u.chans[r.name] || 0) + r.stalls + r.fail * 3;
+    by.set(r.user, u);
+  }
+  return [...by.values()].map(u => {
+    const bufPct = u.watch ? (u.stallMs / 1000) / u.watch * 100 : 0;
+    const perHour = u.watch ? u.stalls / (u.watch / 3600) : 0;
+    const status = (u.fails >= 2 && u.fails / u.sessions > .15) || bufPct > 2 || perHour > 8 ? 'ruim'
+      : (u.fails || bufPct > .5 || perHour > 2) ? 'atencao' : 'otimo';
+    const worst = Object.entries(u.chans).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 0)[0];
+    return { user: u.user, status, sessions: u.sessions, watchH: +(u.watch / 3600).toFixed(2), stalls: u.stalls,
+      stallsPerHour: +perHour.toFixed(1), bufferingPct: +bufPct.toFixed(2), fails: u.fails,
+      ttff: u.ttffN ? Math.round(u.ttffSum / u.ttffN) : null, bwMbps: u.bwN ? +(u.bwSum / u.bwN / 1e6).toFixed(1) : null,
+      height: u.hN ? Math.round(u.hSum / u.hN) : null, last: u.last, dev: u.dev, net: u.net, worstChannel: worst ? worst[0] : null };
+  }).sort((a, b) => ({ ruim: 0, atencao: 1, otimo: 2 })[a.status] - ({ ruim: 0, atencao: 1, otimo: 2 })[b.status] || b.last - a.last);
+}
+function readBody(rq, max = 20000) {
+  return new Promise((ok, no) => { let b = ''; rq.on('data', d => { b += d; if (b.length > max) { no(Object.assign(new Error('grande'), { code: 413 })); rq.destroy() } }); rq.on('end', () => ok(b)); rq.on('error', no) });
+}
+function saveCfg() { fs.writeFileSync(CFG_PATH, JSON.stringify(CFG, null, 2), { mode: 0o600 }); }
+
 // ---- Servidor ------------------------------------------------------------
 http.createServer(async (rq, rs) => {
   try {
@@ -141,7 +213,7 @@ http.createServer(async (rq, rs) => {
     const org = rq.headers.origin;
     if (org && ALLOWED_ORIGINS.includes(org)) {
       rs.setHeader('access-control-allow-origin', org); rs.setHeader('vary', 'Origin');
-      rs.setHeader('access-control-allow-headers', 'content-type,authorization'); rs.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+      rs.setHeader('access-control-allow-headers', 'content-type,authorization,x-requested-with'); rs.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
       if (rq.method === 'OPTIONS') { rs.writeHead(204); return rs.end(); }
     }
 
@@ -177,6 +249,59 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/app') {
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8'));
     }
+    // ---- app: telemetria (publica, validada e limitada) e aviso ----
+    if (u.pathname === '/api/telemetry' && rq.method === 'POST') {
+      const ip = rq.headers['x-forwarded-for'] ? String(rq.headers['x-forwarded-for']).split(',')[0].trim() : rq.socket.remoteAddress;
+      if (limited(ip)) return send(rs, 429, { error: 'limite' });
+      let b; try { b = JSON.parse(await readBody(rq)); } catch { return send(rs, 400, { error: 'json' }); }
+      return send(rs, 200, { ok: addTelemetry(b || {}) });
+    }
+    if (u.pathname === '/api/notice') {
+      rs.setHeader('cache-control', 'no-store');
+      return send(rs, 200, NOTICE.active && NOTICE.text ? { id: NOTICE.id, text: NOTICE.text, level: NOTICE.level } : { id: 0 });
+    }
+    // ---- API do painel ADM (Basic auth + cabecalho anti-CSRF nos POST/DELETE) ----
+    if (parts[0] === 'admin' && parts[1] === 'api') {
+      if (!adminOk(rq)) { rs.writeHead(401, { 'www-authenticate': 'Basic realm="Connect TV Admin"' }); return rs.end(); }
+      if (rq.method !== 'GET' && rq.headers['x-requested-with'] !== 'admin') return send(rs, 403, { error: 'csrf' });
+      if (parts[2] === 'overview') {
+        const hours = Math.min(336, Math.max(1, +u.searchParams.get('h') || 24));
+        const rows = summarize(hours);
+        const tot = { clients: rows.length, ruim: rows.filter(r => r.status === 'ruim').length, atencao: rows.filter(r => r.status === 'atencao').length,
+          otimo: rows.filter(r => r.status === 'otimo').length, watchH: +rows.reduce((a, r) => a + r.watchH, 0).toFixed(1),
+          sessions: rows.reduce((a, r) => a + r.sessions, 0), fails: rows.reduce((a, r) => a + r.fails, 0) };
+        const since = Date.now() - hours * 3600e3, tt = TM.filter(r => r.at >= since && r.ttff != null).map(r => r.ttff).sort((a, b) => a - b);
+        tot.ttffMedian = tt.length ? tt[Math.floor(tt.length / 2)] : null;
+        tot.ttffP90 = tt.length ? tt[Math.floor(tt.length * .9)] : null;
+        const chs = {}; for (const r of TM) if (r.at >= since && r.name) { const c = chs[r.name] || (chs[r.name] = { name: r.name, watch: 0, stalls: 0, fails: 0 }); c.watch += r.watch; c.stalls += r.stalls; c.fails += r.fail }
+        const channels = Object.values(chs).map(c => ({ ...c, stallsPerHour: c.watch ? +(c.stalls / (c.watch / 3600)).toFixed(1) : 0 }))
+          .sort((a, b) => b.stallsPerHour - a.stallsPerHour).slice(0, 10);
+        return send(rs, 200, { hours, totals: tot, clients: rows, channels, notice: NOTICE });
+      }
+      if (parts[2] === 'sessions') {
+        const user = (u.searchParams.get('user') || '').toLowerCase();
+        return send(rs, 200, TM.filter(r => !user || r.user === user).slice(-60).reverse());
+      }
+      if (parts[2] === 'subscribers') {
+        if (rq.method === 'GET') return send(rs, 200, Object.entries(CFG.subscribers).map(([key, s]) => ({ key, username: s.username, playlist: `${PUBLIC}/playlist.m3u?key=${encodeURIComponent(key)}` })));
+        if (rq.method === 'POST') {
+          const b = JSON.parse(await readBody(rq));
+          const username = txt(b.username, 60).trim(), password = txt(b.password, 100);
+          if (!username || !password) return send(rs, 400, { error: 'usuario e senha obrigatorios' });
+          const key = /^[\w-]{8,64}$/.test(b.key || '') ? b.key : crypto.randomBytes(12).toString('hex');
+          CFG.subscribers[key] = { username, password }; sessions.delete(key); saveCfg();
+          return send(rs, 200, { ok: true, key });
+        }
+        if (rq.method === 'DELETE' && parts[3]) { delete CFG.subscribers[parts[3]]; sessions.delete(parts[3]); saveCfg(); return send(rs, 200, { ok: true }); }
+      }
+      if (parts[2] === 'notice' && rq.method === 'POST') {
+        const b = JSON.parse(await readBody(rq));
+        NOTICE = { id: Date.now(), text: txt(b.text, 300).trim(), level: ['info', 'warn', 'bad'].includes(b.level) ? b.level : 'info', active: !!b.active && !!txt(b.text, 300).trim() };
+        fs.writeFileSync(NOTICE_FILE, JSON.stringify(NOTICE));
+        return send(rs, 200, { ok: true, notice: NOTICE });
+      }
+      return send(rs, 404, { error: 'not found' });
+    }
     // painel admin (protegido por senha fora do localhost)
     if (u.pathname === '/' || u.pathname === '/admin') {
       if (!adminOk(rq)) {
@@ -184,7 +309,7 @@ http.createServer(async (rq, rs) => {
         rs.writeHead(ADMIN_PASS ? 401 : 403, { 'www-authenticate': 'Basic realm="Connect TV Admin"', 'content-type': 'text/plain; charset=utf-8' });
         return rs.end(msg);
       }
-      const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+      const html = fs.readFileSync(path.join(__dirname, 'public', 'admin.html'), 'utf8');
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(html);
     }
     // API p/ o painel: lista de canais em JSON
@@ -200,7 +325,7 @@ http.createServer(async (rq, rs) => {
     }
     send(rs, 404, { error: 'not found' });
   } catch (e) {
-    send(rs, e.code === 404 ? 404 : 502, { error: String(e.message || e) });
+    send(rs, e.code === 404 || e.code === 413 ? e.code : e instanceof SyntaxError ? 400 : 502, { error: String(e.message || e) });
   }
 }).listen(PORT, () => console.log(`Connect TV playlist server em ${PUBLIC} (porta ${PORT})`));
 
