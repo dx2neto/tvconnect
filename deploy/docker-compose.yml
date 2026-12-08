@@ -3,7 +3,7 @@ services:
     build: { context: .., dockerfile: deploy/Dockerfile }
     restart: unless-stopped
     environment:
-      PUBLIC_BASE: https://apptv.telecomconnect.com.br
+      PUBLIC_BASE: https://tvconnect.com.br
       CONFIG_PATH: /config/config.json
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no arquivo .env}

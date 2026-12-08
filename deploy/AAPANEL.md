@@ -1,4 +1,4 @@
-# Instalar no aaPanel (apptv.telecomconnect.com.br)
+# Instalar no aaPanel (tvconnect.com.br)
 
 Sem Docker. O aaPanel roda o Node e o Nginx dele faz o HTTPS.
 
@@ -8,13 +8,13 @@ Sem Docker. O aaPanel roda o Node e o Nginx dele faz o HTTPS.
 - (opcional) **PM2 Manager**, se preferir ele ao "Node project"
 
 ## 2. Enviar os arquivos
-Em *Files*, crie `/www/wwwroot/apptv` e envie o conteúdo do repositório
+Em *Files*, crie `/www/wwwroot/tvconnect` e envie o conteúdo do repositório
 (`connect.js`, `public/`, `config.example.json`), por git clone ou zip.
 Não envie `node_modules`, `mobile/` nem `dist/`; o servidor não usa nada disso.
 
 ## 3. Configuração
 Copie `config.example.json` para `config.json` e edite:
-- `publicBase`: `https://apptv.telecomconnect.com.br`
+- `publicBase`: `https://tvconnect.com.br`
 - `port`: `8080` (ou outra livre)
 - `subscribers`: usuários/senhas
 
@@ -22,24 +22,24 @@ Permissão: `chmod 600 config.json`.
 
 ## 4. Criar o projeto Node
 *Website → Node project → Add Node project*:
-- Path: `/www/wwwroot/apptv`
+- Path: `/www/wwwroot/tvconnect`
 - Run command: `node connect.js`  (não tem `npm install`, zero dependências)
 - Port: `8080`
-- Domain: `apptv.telecomconnect.com.br`  (o aaPanel já cria o proxy reverso)
+- Domain: `tvconnect.com.br`  (o aaPanel já cria o proxy reverso)
 - Variáveis de ambiente (obrigatório):
   - `ADMIN_PASSWORD` = senha forte do painel `/admin`
   - `ADMIN_USER` = admin (ou outro)
-  - `PUBLIC_BASE` = https://apptv.telecomconnect.com.br
+  - `PUBLIC_BASE` = https://tvconnect.com.br
 
 ## 5. DNS e SSL
-- No DNS de `telecomconnect.com.br`, crie um registro **A**
-  `apptv` apontando para o IP do servidor.
-- No aaPanel: *Website → apptv → SSL → Let's Encrypt → Apply*, e ligue **Force HTTPS**.
+- No DNS de `tvconnect.com.br`, crie um registro **A**
+  `@` (raiz) e, se quiser, `www`, apontando para o IP do servidor.
+- No aaPanel: *Website → tvconnect.com.br → SSL → Let's Encrypt → Apply*, e ligue **Force HTTPS**.
 
 ## 6. Conferir
-- `https://apptv.telecomconnect.com.br/health` deve responder ok
-- `https://apptv.telecomconnect.com.br/app` abre o app
-- `https://apptv.telecomconnect.com.br/admin` pede usuário e senha
+- `https://tvconnect.com.br/health` deve responder ok
+- `https://tvconnect.com.br/app` abre o app
+- `https://tvconnect.com.br/admin` pede usuário e senha
 
 ## 7. Pontos de atenção
 - Libere a porta 80 e 443 no firewall do aaPanel e no da nuvem. A 8080 não precisa ficar aberta.

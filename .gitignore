@@ -6,3 +6,4 @@ public/*.png
 *.log
 app-*.png
 shot.js
+dist/
