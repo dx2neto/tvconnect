@@ -12,7 +12,13 @@ const fs    = require('fs');
 const path  = require('path');
 const { URL } = require('url');
 
-const CFG = JSON.parse(fs.readFileSync(process.env.CONFIG_PATH || path.join(__dirname, 'config.json'), 'utf8'));
+let CFG;
+try { CFG = JSON.parse(fs.readFileSync(process.env.CONFIG_PATH || path.join(__dirname, 'config.json'), 'utf8')); }
+catch (e) {
+  console.warn('[aviso] config.json nao encontrado ou invalido (' + e.message + '). Subindo com configuracao padrao; copie config.example.json para config.json.');
+  CFG = { subscribers: {} };
+}
+CFG.subscribers = CFG.subscribers || {};
 const API = (CFG.apiBase || 'https://tv.cnnct.net.br').replace(/\/$/, '');
 const PORT = process.env.PORT || CFG.port || 8080;
 const PUBLIC = (process.env.PUBLIC_BASE || CFG.publicBase || `http://localhost:${PORT}`).replace(/\/$/, '');
@@ -327,6 +333,14 @@ http.createServer(async (rq, rs) => {
   } catch (e) {
     send(rs, e.code === 404 || e.code === 413 ? e.code : e instanceof SyntaxError ? 400 : 502, { error: String(e.message || e) });
   }
-}).listen(PORT, () => console.log(`Connect TV playlist server em ${PUBLIC} (porta ${PORT})`));
+}).listen(PORT, () => {
+  console.log(`Connect TV em ${PUBLIC} (porta ${PORT})`);
+  const chk = (ok, m) => console.log((ok ? '  ok    ' : '  FALTA ') + m);
+  chk(fs.existsSync(path.join(__dirname, 'public', 'app.html')), 'public/app.html (o app)');
+  chk(fs.existsSync(path.join(__dirname, 'public', 'admin.html')), 'public/admin.html (o painel)');
+  chk(fs.existsSync(path.join(__dirname, 'public', 'vendor', 'hls.min.js')), 'public/vendor/hls.min.js (o player)');
+  chk(!!ADMIN_PASS, 'ADMIN_PASSWORD definida (sem ela o /admin fica bloqueado)');
+  try { fs.accessSync(DATA_DIR, fs.constants.W_OK); chk(true, 'pasta de dados gravavel: ' + DATA_DIR); } catch { chk(false, 'pasta de dados sem permissao de escrita: ' + DATA_DIR); }
+}).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `A porta ${PORT} ja esta em uso. Troque a porta (variavel PORT) e o proxy.` : e.message); process.exit(1); });
 
 function send(rs, code, obj) { rs.writeHead(code, { 'content-type': 'application/json' }); rs.end(JSON.stringify(obj)); }
