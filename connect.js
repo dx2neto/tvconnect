@@ -308,8 +308,24 @@ http.createServer(async (rq, rs) => {
       }
       return send(rs, 404, { error: 'not found' });
     }
+    // site publico (pagina inicial)
+    if (u.pathname === '/' || u.pathname === '/index.html') {
+      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+      return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'site.html'), 'utf8'));
+    }
+    // download do APK (coloque o arquivo em download/connect-tv.apk)
+    if (u.pathname === '/download/connect-tv.apk') {
+      const f = path.join(__dirname, 'download', 'connect-tv.apk');
+      if (fs.existsSync(f)) {
+        const st = fs.statSync(f);
+        rs.writeHead(200, { 'content-type': 'application/vnd.android.package-archive', 'content-length': st.size, 'content-disposition': 'attachment; filename="connect-tv.apk"' });
+        if (rq.method === 'HEAD') return rs.end();
+        return fs.createReadStream(f).pipe(rs);
+      }
+      return send(rs, 404, { error: 'apk nao publicado' });
+    }
     // painel admin (protegido por senha fora do localhost)
-    if (u.pathname === '/' || u.pathname === '/admin') {
+    if (u.pathname === '/admin') {
       if (!adminOk(rq)) {
         const msg = ADMIN_PASS ? 'Autenticacao necessaria' : 'Defina ADMIN_PASSWORD para liberar o painel';
         rs.writeHead(ADMIN_PASS ? 401 : 403, { 'www-authenticate': 'Basic realm="Connect TV Admin"', 'content-type': 'text/plain; charset=utf-8' });

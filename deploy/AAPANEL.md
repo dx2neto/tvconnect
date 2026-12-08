@@ -42,6 +42,7 @@ Permissão: `chmod 600 config.json`.
 - `https://tvconnect.com.br/admin` pede usuário e senha
 
 ## 7. Painel ADM (telemetria)
+- `https://tvconnect.com.br/` e o site publico; o APK para download fica em `download/connect-tv.apk`.
 - `https://tvconnect.com.br/admin` mostra a qualidade de cada cliente (paradas, tempo para abrir,
   falhas, rede), os canais mais problemáticos, as playlists M3U e permite publicar um aviso nos apps.
 - Os dados ficam em `/www/wwwroot/tvconnect/data/` (14 dias). O usuário do Node precisa poder
