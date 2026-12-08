@@ -117,6 +117,23 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 .pbot .card .n{display:none}
 .ploading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .spin{width:54px;height:54px;border:5px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+.err{min-height:20px;color:#ff7a9c;font-size:13.5px;font-weight:600}
+.keep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;cursor:pointer;outline:0}
+.keep input{width:20px;height:20px;accent-color:var(--accent)}
+.btn:disabled{opacity:.6}
+.sheetbg{position:fixed;inset:0;z-index:70;background:rgba(3,8,24,.7);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.sheetbg.on{display:flex}
+body.tv .sheetbg{align-items:center}
+.sheet{width:min(440px,100%);background:#0c1736;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+body.tv .sheet{border-radius:22px}
+.sheet .who{display:flex;align-items:center;gap:14px}.sheet .who .ico{width:54px;height:54px;font-size:22px}
+.sheet .who b{font-size:1.1em;display:block}.sheet .who small{color:var(--mut)}
+.btn.out{background:rgba(236,38,143,.14);border:1px solid rgba(236,38,143,.4);color:#ff8fc4}
+.btn.ghost2{background:rgba(255,255,255,.07);color:var(--txt)}
+.btn:focus{outline:0;box-shadow:0 0 0 3px var(--accent)}
+.perr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;pointer-events:auto;background:rgba(0,0,0,.6)}
+.perr.on{display:grid}.perr b{display:block;font-size:1.2em;margin-bottom:8px}.perr small{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -124,13 +141,15 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 <!-- ========== LOGIN ========== -->
 <section class="screen" id="login">
   <div class="signal"></div>
-  <form class="lbox" onsubmit="event.preventDefault();go('home')">
+  <form class="lbox" onsubmit="doLogin(event)">
     <img class="brandlogo" src="assets/logo.png" alt="Connect">
     <h2>Sua TV ao vivo,<br>onde você estiver.</h2>
     <p>Entre com seu usuário e senha de assinante.</p>
-    <label class="inp"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg><input placeholder="Usuário" autocomplete="username"></label>
-    <label class="inp"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg><input type="password" placeholder="Senha" autocomplete="current-password"></label>
-    <button class="btn main" type="submit">Entrar <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
+    <label class="inp"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg><input id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="inp"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg><input id="lp" type="password" placeholder="Senha" autocomplete="current-password"></label>
+    <label class="keep"><input id="lk" type="checkbox" checked> Manter conectado neste aparelho</label>
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="btn main" id="lbtn" type="submit"><span id="lbtx">Entrar</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
     <div class="foot">Problemas para entrar? Fale com a Connect Telecom.</div>
   </form>
 </section>
@@ -140,7 +159,7 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
   <div class="top">
     <img class="brandlogo" src="assets/logo.png" alt="Connect"><span class="sp"></span>
     <button class="ico" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 4.5-4.5A4.5 4.5 0 0 1 9.5 14z"/></svg></button>
-    <button class="ico avatar">C</button>
+    <button class="ico avatar" id="av" onclick="openAccount()">C</button>
   </div>
   <div class="hero" id="hero"></div>
   <div class="sec"><div class="chips" id="chips"></div></div>
@@ -150,7 +169,7 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
     <button class="on"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Início</button>
     <button><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7v2H7v2h10v-2h-3v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H3V5h18z"/></svg>Canais</button>
     <button><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5z"/></svg>Buscar</button>
-    <button><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Conta</button>
+    <button onclick="openAccount()"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Conta</button>
   </nav>
 </section>
 
@@ -158,6 +177,7 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 <section class="screen" id="play">
   <video id="v" autoplay playsinline></video>
   <div class="ploading" id="pl"><div class="spin"></div></div>
+  <div class="perr" id="perr"><div><b>Canal indisponível</b><small>Não foi possível carregar este canal agora.</small><br><br><button class="btn main" style="display:inline-flex;padding:0 26px" onclick="retryPlay()">Tentar de novo</button></div></div>
   <div class="pov" id="pov">
     <div class="ptop">
       <button class="ico" onclick="go('home')" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
@@ -167,66 +187,130 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
   </div>
 </section>
 
+<div class="sheetbg" id="sheet" onclick="if(event.target.id==='sheet')closeAccount()"><div class="sheet">
+  <div class="who"><div class="ico avatar" id="sav">C</div><div><b id="suser">—</b><small>Assinante Connect TV</small></div></div>
+  <button class="btn out" onclick="logout()">Sair da conta</button>
+  <button class="btn ghost2" onclick="closeAccount()">Fechar</button>
+</div></div>
+
 <script src="vendor/hls.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-const API=(window.CONNECT_API||'').replace(/\/$/,'');
+const UP=(window.CONNECT_UPSTREAM||'https://tv.cnnct.net.br').replace(/\/$/,'');
 if(q.get('tv')==='1'||innerWidth>=1500)document.body.classList.add('tv');
-let CH=[],CUR=null,hls=null,hideT=null;
-const card=c=>`<div class="card" tabindex="0" data-u="${c.uid}"><span class="no">${c.number||''}</span><div class="lg">${c.logo?`<img src="${c.logo}" loading="lazy" onerror="this.remove()">`:''}</div><div class="n">${c.name}</div></div>`;
-async function boot(){
-  const d=await (await fetch(API+'/api/channels?key='+(q.get('key')||'teste123'))).json();
-  CH=d.channels;
-  const f=CH.find(c=>/globo/i.test(c.name))||CH[0];
-  $('hero').innerHTML=`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>AO VIVO</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ Assistir agora</button>`;
-  const cats=['Todos',...new Set(CH.map(c=>c.group))];
-  $('chips').innerHTML=cats.map((c,i)=>`<button class="chip${i?'':' on'}" tabindex="0">${c}</button>`).join('');
-  $('r1').innerHTML=CH.slice(0,14).map(card).join('');
-  $('r2').innerHTML=CH.map(card).join('');
-  document.body.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)play(c.dataset.u)});
-  route();
+let CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
+
+/* ---------- sessão (login direto na API Connect TV) ---------- */
+const SK='connect.session';
+const S={get(){try{return JSON.parse(localStorage.getItem(SK))}catch{return null}},set(v){localStorage.setItem(SK,JSON.stringify(v))},clear(){localStorage.removeItem(SK)}};
+const nowS=()=>Math.floor(Date.now()/1000);
+const jwtExp=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp}catch{return 0}};
+const authPost=b=>fetch(UP+'/auth',{method:'POST',headers:{'content-type':'application/json',accept:'application/json','x-app-type':'app'},body:JSON.stringify(b)});
+async function login(user,pass,keep){
+  let r;try{r=await authPost({username:user,password:pass,location:{latitude:null,longitude:null}})}catch{throw new Error('Sem conexão. Verifique sua internet.')}
+  if(r.status===401||r.status===403)throw new Error('Usuário ou senha inválidos.');
+  if(!r.ok)throw new Error('Serviço indisponível ('+r.status+'). Tente novamente.');
+  const j=await r.json();if(!j.token)throw new Error('Resposta inesperada do servidor.');
+  const s={user,token:j.token,rtoken:j.rtoken,exp:jwtExp(j.token)};if(keep)s.pass=pass;S.set(s);return s;
 }
-function go(r){location.hash='#/'+r}
-function route(){
+/* A API nao renova token (o refresh devolve o mesmo, com o mesmo vencimento):
+   renovar = logar de novo com a senha guardada. Sem senha guardada, a sessao termina ao vencer (5h). */
+async function token(force){
+  const s=S.get();if(!s)throw new Error('no-session');
+  const valid=s.exp>nowS()+120;
+  if(valid&&!force)return s.token;
+  if(s.pass)return (await login(s.user,s.pass,true)).token;
+  if(valid)return s.token;
+  S.clear();throw new Error('no-session');
+}
+async function loadChannels(){
+  const t=await token();
+  let r;try{r=await fetch(UP+'/channels?t='+encodeURIComponent(t),{headers:{accept:'application/json'}})}catch{throw new Error('Sem conexão. Verifique sua internet.')}
+  if(r.status===401){S.clear();throw new Error('no-session')}
+  if(!r.ok)throw new Error('Não foi possível carregar os canais ('+r.status+').');
+  const a=await r.json();
+  CH=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
+    logo:c.logo?(c.logo.startsWith('http')?c.logo:UP+c.logo):'',group:(c.categories_names&&c.categories_names[0]&&c.categories_names[0].name)||'Connect TV'}))
+   .filter(c=>c.group!=='Adultos'&&c.rating<18);   /* conteudo adulto fora do app (politica das lojas) */
+}
+async function doLogin(e){
+  e.preventDefault();
+  const u=$('lu').value.trim(),p=$('lp').value,er=$('lerr'),b=$('lbtn');er.textContent='';
+  if(!u||!p){er.textContent='Informe usuário e senha.';return}
+  b.disabled=true;$('lbtx').textContent='Entrando…';
+  try{await login(u,p,$('lk').checked);await loadChannels();buildHome();$('lp').value='';go('home')}
+  catch(x){er.textContent=x.message==='no-session'?'Sessão expirada. Entre novamente.':x.message}
+  finally{b.disabled=false;$('lbtx').textContent='Entrar'}
+}
+function logout(){S.clear();CH=[];stop();closeAccount();history.replaceState(null,'','#/login');route()}
+function openAccount(){const s=S.get();if(!s)return;$('suser').textContent=s.user;$('sav').textContent=s.user[0].toUpperCase();$('sheet').classList.add('on');const b=document.querySelector('#sheet .btn');b&&b.focus()}
+function closeAccount(){$('sheet').classList.remove('on')}
+
+/* ---------- telas ---------- */
+const card=c=>`<div class="card" tabindex="0" data-u="${c.uid}"><span class="no">${c.number||''}</span><div class="lg">${c.logo?`<img src="${c.logo}" loading="lazy" onerror="this.remove()">`:''}</div><div class="n">${c.name}</div></div>`;
+function renderGrid(){$('r2').innerHTML=CH.filter(c=>FILTER==='Todos'||c.group===FILTER).map(card).join('')}
+function buildHome(){
+  const s=S.get();$('av').textContent=(s&&s.user?s.user[0]:'C').toUpperCase();
+  const f=CH.find(c=>/globo/i.test(c.name))||CH[0];if(!f)return;
+  $('hero').innerHTML=`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>AO VIVO</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ Assistir agora</button>`;
+  FILTER='Todos';const cats=['Todos',...new Set(CH.map(c=>c.group))];
+  $('chips').innerHTML=cats.map((c,i)=>`<button class="chip${i?'':' on'}" tabindex="0" data-c="${c}">${c}</button>`).join('');
+  $('r1').innerHTML=CH.slice(0,14).map(card).join('');renderGrid();
+}
+document.body.addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(c&&c.dataset.u)return play(c.dataset.u);
+  const h=e.target.closest('.chip');if(h){FILTER=h.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===h));renderGrid()}
+});
+function go(r){if(location.hash==='#/'+r)route();else location.hash='#/'+r}
+async function route(){
   const h=location.hash.replace('#/','')||'login';
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-  if(h.startsWith('play/')){$('play').classList.add('on');startPlay(h.split('/')[1]);}
-  else{stop();$(h==='home'?'home':'login').classList.add('on');}
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
+  if(!S.get()){stop();$('login').classList.add('on');return}
+  if(!CH.length){try{await loadChannels();buildHome()}catch(e){if(e.message==='no-session'){stop();$('login').classList.add('on');return}$('login').classList.add('on');$('lerr').textContent=e.message;return}}
+  if(h.startsWith('play/')){$('play').classList.add('on');startPlay(h.split('/')[1])}
+  else{stop();$('home').classList.add('on')}
 }
 addEventListener('hashchange',route);
-function play(u){location.hash='#/play/'+u}
-function startPlay(u){
-  const c=CH.find(x=>x.uid===u);if(!c)return;CUR=c;
-  $('pt').textContent=c.name;$('ps').textContent='Canal '+c.number+' · '+c.group;$('pl').style.display='grid';
+function play(u){tried=false;go('play/'+u)}
+async function startPlay(u){
+  const c=CH.find(x=>x.uid===u);if(!c){go('home');return}CUR=c;
+  $('pt').textContent=c.name;$('ps').textContent='Canal '+c.number+' · '+c.group;$('pl').style.display='grid';$('perr').classList.remove('on');
   $('zap').innerHTML=CH.map(x=>card(x).replace('class="card"','class="card'+(x.uid===u?' cur':'')+'"')).join('');
   const el=$('zap').querySelector('.cur');if(el)el.scrollIntoView({inline:'center',block:'nearest'});
-  const src=API+'/s/'+encodeURIComponent(q.get('key')||'teste123')+'/'+u+'.m3u8',v=$('v');
+  let t;try{t=await token(forceTok)}catch(e){if(e.message==='no-session'){logout();return}$('pl').style.display='none';$('perr').classList.add('on');return}finally{forceTok=false}
+  const src=UP+c.hls+(c.hls.includes('?')?'&':'?')+'t='+encodeURIComponent(t),v=$('v');
   if(hls){hls.destroy();hls=null}
-  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:12});hls.loadSource(src);hls.attachMedia(v);hls.on(Hls.Events.FRAG_BUFFERED,()=>$('pl').style.display='none');hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}))}
-  else{v.src=src;v.play().catch(()=>{})}
+  if(window.Hls&&Hls.isSupported()){
+    hls=new Hls({maxBufferLength:12});hls.loadSource(src);hls.attachMedia(v);
+    hls.on(Hls.Events.FRAG_BUFFERED,()=>$('pl').style.display='none');
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal)return;if(!tried){tried=true;forceTok=!!(d.response&&(d.response.code===401||d.response.code===403));startPlay(u)}else{$('pl').style.display='none';$('perr').classList.add('on')}});
+  }else{v.src=src;v.play().catch(()=>{});v.onerror=()=>{$('pl').style.display='none';$('perr').classList.add('on')}}
   poke();
 }
+function retryPlay(){if(CUR){tried=true;forceTok=true;startPlay(CUR.uid)}}
 function stop(){if(hls){hls.destroy();hls=null}const v=$('v');v.pause();v.removeAttribute('src')}
 function poke(){$('pov').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>$('pov').classList.add('hide'),4500)}
-$('play').addEventListener('pointermove',poke);$('play').addEventListener('click',e=>{if(!e.target.closest('.card,.ico'))poke()});
+$('play').addEventListener('pointermove',poke);$('play').addEventListener('click',e=>{if(!e.target.closest('.card,.ico,.perr'))poke()});
 /* navegação por controle remoto (setas) */
 addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   const K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-  if(e.key==='Escape'||e.key==='Backspace'&&!/INPUT/.test(document.activeElement.tagName)){if(location.hash.startsWith('#/play'))go('home');return}
+  if(e.key==='Escape'||e.key==='Backspace'){if($('sheet').classList.contains('on'))return closeAccount();if(location.hash.startsWith('#/play'))go('home');return}
   if(location.hash.startsWith('#/play')){poke();if(e.key==='ChannelUp'||e.key==='PageUp')return zap(1);if(e.key==='ChannelDown'||e.key==='PageDown')return zap(-1)}
   if(!K[e.key])return;const [dx,dy]=K[e.key],a=document.activeElement;
-  const root=location.hash.startsWith('#/play')?$('play'):$('home');
-  const items=[...root.querySelectorAll('[tabindex="0"],.nav button')].filter(x=>x.offsetParent);
+  const root=$('sheet').classList.contains('on')?$('sheet'):location.hash.startsWith('#/play')?$('play'):$('home');
+  const items=[...root.querySelectorAll('[tabindex="0"],.nav button,.btn,.ico')].filter(x=>x.offsetParent);
   if(!items.includes(a)){(items[0]||{focus(){}}).focus();return e.preventDefault()}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   items.forEach(n=>{if(n===a)return;const b=n.getBoundingClientRect(),x=b.left+b.width/2-cx,y=b.top+b.height/2-cy;
     if(dx&&Math.sign(x)!==dx||dy&&Math.sign(y)!==dy)return;const s=(dx?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3);if(s<bs){bs=s;best=n}});
-  if(best){best.focus({preventScroll:false});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
 });
-addEventListener('keydown',e=>{if(e.key==='Enter'){const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u)}});
-function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);const n=CH[(i+d+CH.length)%CH.length];play(n.uid)}
-boot();
+addEventListener('keydown',e=>{if(e.key==='Enter'){const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u);else if(a&&a.classList.contains('chip'))a.click()}});
+function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);play(CH[(i+d+CH.length)%CH.length].uid)}
+route();
 </script>
 </body>
 </html>
