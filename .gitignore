@@ -7,3 +7,6 @@ public/*.png
 app-*.png
 shot.js
 dist/
+keystore.properties
+*.jks
+*.keystore
