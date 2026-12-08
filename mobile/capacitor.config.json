@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.telecomconnect.tv",
+  "appName": "Connect TV",
+  "webDir": "www",
+  "backgroundColor": "#02257C",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

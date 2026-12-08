@@ -12,10 +12,23 @@ const fs    = require('fs');
 const path  = require('path');
 const { URL } = require('url');
 
-const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+const CFG = JSON.parse(fs.readFileSync(process.env.CONFIG_PATH || path.join(__dirname, 'config.json'), 'utf8'));
 const API = (CFG.apiBase || 'https://tv.cnnct.net.br').replace(/\/$/, '');
 const PORT = process.env.PORT || CFG.port || 8080;
-const PUBLIC = (CFG.publicBase || `http://localhost:${PORT}`).replace(/\/$/, '');
+const PUBLIC = (process.env.PUBLIC_BASE || CFG.publicBase || `http://localhost:${PORT}`).replace(/\/$/, '');
+const ADMIN_USER = process.env.ADMIN_USER || 'admin';
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || '';
+const IS_LOCAL = /^https?:\/\/(localhost|127\.)/.test(PUBLIC);
+const crypto = require('crypto');
+const ALLOWED_ORIGINS = ['capacitor://localhost', 'https://localhost', 'http://localhost', PUBLIC];
+function safeEq(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
+function adminOk(rq) {
+  if (!ADMIN_PASS) return IS_LOCAL;            // sem senha: so liberado em localhost
+  const h = rq.headers.authorization || '';
+  if (!h.startsWith('Basic ')) return false;
+  const [u, ...p] = Buffer.from(h.slice(6), 'base64').toString().split(':');
+  return safeEq(u, ADMIN_USER) && safeEq(p.join(':'), ADMIN_PASS);
+}
 const REFRESH_SKEW = 120;        // renova 2 min antes de expirar
 const CH_TTL = (CFG.channelsTtl || 300) * 1000;
 
@@ -125,6 +138,12 @@ http.createServer(async (rq, rs) => {
   try {
     const u = new URL(rq.url, PUBLIC);
     const parts = u.pathname.split('/').filter(Boolean);
+    const org = rq.headers.origin;
+    if (org && ALLOWED_ORIGINS.includes(org)) {
+      rs.setHeader('access-control-allow-origin', org); rs.setHeader('vary', 'Origin');
+      rs.setHeader('access-control-allow-headers', 'content-type,authorization'); rs.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+      if (rq.method === 'OPTIONS') { rs.writeHead(204); return rs.end(); }
+    }
 
     if (u.pathname === '/health') return send(rs, 200, { ok: true, subscribers: Object.keys(CFG.subscribers).length });
 
@@ -158,8 +177,13 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/app') {
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8'));
     }
-    // painel admin
+    // painel admin (protegido por senha fora do localhost)
     if (u.pathname === '/' || u.pathname === '/admin') {
+      if (!adminOk(rq)) {
+        const msg = ADMIN_PASS ? 'Autenticacao necessaria' : 'Defina ADMIN_PASSWORD para liberar o painel';
+        rs.writeHead(ADMIN_PASS ? 401 : 403, { 'www-authenticate': 'Basic realm="Connect TV Admin"', 'content-type': 'text/plain; charset=utf-8' });
+        return rs.end(msg);
+      }
       const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(html);
     }
