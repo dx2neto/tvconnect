@@ -83,8 +83,7 @@ body.tv .top .brandlogo{height:62px}
 .card:focus,.card:hover{transform:scale(1.07);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),0 18px 40px rgba(0,0,0,.5);z-index:5}
 .gridc{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:12px}
 .gridc .card{width:auto}
-body:not(.tv) .gridc{grid-template-columns:repeat(3,1fr);gap:10px}
-body:not(.tv) .gridc .card{padding:8px 6px}
+@media(max-width:640px){body:not(.tv) .gridc{grid-template-columns:repeat(3,1fr);gap:10px}body:not(.tv) .gridc .card{padding:8px 6px}}
 body:not(.tv) .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(7,14,38,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mut);padding:4px 14px}
 .nav button svg{width:24px;height:24px;fill:currentColor}.nav button.on{color:var(--accent)}

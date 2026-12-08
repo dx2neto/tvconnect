@@ -1,0 +1,19 @@
+CONNECT TV - TESTE DA VERSAO WEB
+================================
+
+1) Extraia esta pasta (clique direito > Extrair tudo).
+2) De dois cliques em  index.html  (abre no Chrome ou Edge).
+3) Entre com seu usuario e senha de assinante da Connect TV.
+
+Para testar no celular ou na TV: o ideal e colocar no ar em
+apptv.telecomconnect.com.br (veja a pasta deploy do projeto).
+
+O que testar:
+- Troque de canal com as setas do teclado e Enter; digite o numero do canal (ex.: 5).
+- Lupa: busca por nome, numero ou categoria (tente errar de proposito: "globu").
+- No player: engrenagem = qualidade e estatisticas; coracao = favoritar.
+- Icone da conta (letra no topo): "Abrir direto no ultimo canal", "Zapping rapido", sair.
+
+Se algo travar, abra a engrenagem do player e anote Rede, Buffer e Paradas.
+
+Observacao: os favoritos e o historico ficam so neste navegador.
