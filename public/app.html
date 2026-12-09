@@ -248,6 +248,17 @@ const q=new URLSearchParams(location.search);
 const UP=(window.CONNECT_UPSTREAM||'https://tv.cnnct.net.br').replace(/\/$/,'');
 const UA=navigator.userAgent,IS_TV=/\b(AFT\w*|Android TV|SmartTV|SMART-TV|BRAVIA|Tizen|Web0S|HbbTV|CrKey)\b/i.test(UA)||(/Android/.test(UA)&&!/Mobile/.test(UA)&&!matchMedia('(pointer:coarse)').matches);
 if(q.get('tv')==='1'||innerWidth>=1500||IS_TV)document.body.classList.add('tv');
+/* ---- Plataforma (para telemetria e teclas do controle) ---- */
+const PLAT=window.tizen||/Tizen/i.test(UA)?'tizen':/Web0S|webOS/i.test(UA)?'webos':/\bAFT\w*/.test(UA)?'firetv':window.Capacitor?(IS_TV?'androidtv':window.Capacitor.getPlatform()):IS_TV?'tv-web':'web';
+if(PLAT==='tizen'||PLAT==='webos')document.body.classList.add('tv');
+try{if(window.tizen&&tizen.tvinputdevice)tizen.tvinputdevice.registerKeyBatch(['0','1','2','3','4','5','6','7','8','9','ChannelUp','ChannelDown','MediaPlayPause','MediaPlay','MediaPause'])}catch(e){}
+function exitApp(){try{if(window.tizen)return tizen.application.getCurrentApplication().exit();if(window.webOS&&webOS.platformBack)return webOS.platformBack();if(PLAT==='webos')return window.close();
+  if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)return Capacitor.Plugins.App.exitApp()}catch(e){}}
+/* controles de TV mandam codigos proprios: converte para as teclas que o app ja entende */
+const TVKEY={10009:'Escape',461:'Escape',427:'ChannelUp',428:'ChannelDown',10252:'MediaPlayPause',415:'MediaPlayPause',19:'MediaPlayPause'};
+addEventListener('keydown',e=>{const k=TVKEY[e.keyCode];if(!k||e.key===k||e.__tv)return;e.preventDefault();e.stopImmediatePropagation();
+  const n=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});n.__tv=1;(document.activeElement||document.body).dispatchEvent(n)},true);
+addEventListener('keydown',e=>{if(e.key!=='MediaPlayPause'||!location.hash.startsWith('#/play'))return;const v=document.getElementById('v');if(v)v.paused?v.play().catch(()=>{}):v.pause()});
 let CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
 
 /* ---------- sessão (login direto na API Connect TV) ---------- */
@@ -446,7 +457,7 @@ const TM={
   flush(sp,fail,keep){const s=sp.st,su=S.get();if(!s||!su||!sp.u||s.sent)return;
     const b=s.base||(s.base={stalls:0,stallMs:0,sw:0,play:0}),w=s.play-b.play;
     if(w<3&&!fail)return;const x=sp.stats()||{};
-    this.send({user:su.user,ch:sp.u,name:(CUR&&CUR.name)||'',dev:this.dev(),plat:window.Capacitor?window.Capacitor.getPlatform():'web',
+    this.send({user:su.user,ch:sp.u,name:(CUR&&CUR.name)||'',dev:this.dev(),plat:PLAT,
       ttff:s.ttffSent?null:s.ttff,stalls:s.stalls-b.stalls,stallMs:s.stallMs-b.stallMs,sw:s.switches-b.sw,watch:w,h:x.h,bw:x.bw,
       net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:'1'});
     if(s.ttff!=null)s.ttffSent=1;
@@ -575,7 +586,7 @@ $('play').addEventListener('pointermove',poke);$('play').addEventListener('click
 addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   const K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-  if(e.key==='Escape'||e.key==='Backspace'){if($('qpanel').classList.contains('on'))return closeQ();if($('search').classList.contains('on'))return closeSearch();if($('sheet').classList.contains('on'))return closeAccount();if(location.hash.startsWith('#/play'))go('home');return}
+  if(e.key==='Escape'||e.key==='Backspace'){if($('qpanel').classList.contains('on'))return closeQ();if($('search').classList.contains('on'))return closeSearch();if($('sheet').classList.contains('on'))return closeAccount();if(location.hash.startsWith('#/play'))return go('home');if((PLAT==='tizen'||PLAT==='webos')&&$('home').classList.contains('on')&&confirm('Sair do Connect TV?'))exitApp();return}
   if(location.hash.startsWith('#/play')){poke();if(e.key==='ChannelUp'||e.key==='PageUp')return zap(1);if(e.key==='ChannelDown'||e.key==='PageDown')return zap(-1)}
   if(!K[e.key])return;const [dx,dy]=K[e.key],a=document.activeElement;
   const root=$('sheet').classList.contains('on')?$('sheet'):$('search').classList.contains('on')?$('search'):$('qpanel').classList.contains('on')?$('qpanel'):location.hash.startsWith('#/play')?$('play'):$('home');

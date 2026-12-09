@@ -169,7 +169,7 @@ function addTelemetry(b) {
   const w = num(b.watch, 86400), st = num(b.stallMs, 86400e3);
   const r = {
     at: Date.now(), user: txt(b.user, 60).toLowerCase(), ch: txt(b.ch, 40), name: txt(b.name, 60),
-    dev: ['tv', 'mobile', 'web', 'app'].includes(b.dev) ? b.dev : 'web', plat: txt(b.plat, 20),
+    dev: ['tv', 'mobile', 'web', 'app'].includes(b.dev) ? b.dev : 'web', plat: txt(b.plat, 20).toLowerCase(),
     ttff: b.ttff == null ? null : num(b.ttff, 120000), stalls: num(b.stalls, 1000), stallMs: st,
     sw: num(b.sw, 1000), watch: w, h: num(b.h, 4320), bw: num(b.bw, 1e10), net: txt(b.net, 12),
     fail: b.fail ? 1 : 0, v: txt(b.v, 12),
@@ -190,7 +190,7 @@ function summarize(hours) {
     if (r.ttff != null) { u.ttffSum += r.ttff; u.ttffN++ }
     if (r.bw) { u.bwSum += r.bw; u.bwN++ }
     if (r.h) { u.hSum += r.h; u.hN++ }
-    if (r.at >= u.last) { u.last = r.at; u.dev = r.dev; u.net = r.net }
+    if (r.at >= u.last) { u.last = r.at; u.dev = r.dev; u.net = r.net; u.plat = r.plat }
     if (r.name) u.chans[r.name] = (u.chans[r.name] || 0) + r.stalls + r.fail * 3;
     by.set(r.user, u);
   }
@@ -203,7 +203,7 @@ function summarize(hours) {
     return { user: u.user, status, sessions: u.sessions, watchH: +(u.watch / 3600).toFixed(2), stalls: u.stalls,
       stallsPerHour: +perHour.toFixed(1), bufferingPct: +bufPct.toFixed(2), fails: u.fails,
       ttff: u.ttffN ? Math.round(u.ttffSum / u.ttffN) : null, bwMbps: u.bwN ? +(u.bwSum / u.bwN / 1e6).toFixed(1) : null,
-      height: u.hN ? Math.round(u.hSum / u.hN) : null, last: u.last, dev: u.dev, net: u.net, worstChannel: worst ? worst[0] : null };
+      height: u.hN ? Math.round(u.hSum / u.hN) : null, last: u.last, dev: u.dev, plat: u.plat || '', net: u.net, worstChannel: worst ? worst[0] : null };
   }).sort((a, b) => ({ ruim: 0, atencao: 1, otimo: 2 })[a.status] - ({ ruim: 0, atencao: 1, otimo: 2 })[b.status] || b.last - a.last);
 }
 function readBody(rq, max = 20000) {
@@ -256,6 +256,10 @@ http.createServer(async (rq, rs) => {
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8'));
     }
     // ---- app: telemetria (publica, validada e limitada) e aviso ----
+    if (u.pathname === '/api/telemetry' || u.pathname === '/api/notice') {
+      rs.setHeader('access-control-allow-origin', '*'); rs.removeHeader('vary');
+      if (rq.method === 'OPTIONS') { rs.setHeader('access-control-allow-headers', 'content-type'); rs.writeHead(204); return rs.end(); }
+    }
     if (u.pathname === '/api/telemetry' && rq.method === 'POST') {
       const ip = rq.headers['x-forwarded-for'] ? String(rq.headers['x-forwarded-for']).split(',')[0].trim() : rq.socket.remoteAddress;
       if (limited(ip)) return send(rs, 429, { error: 'limite' });
@@ -282,7 +286,11 @@ http.createServer(async (rq, rs) => {
         const chs = {}; for (const r of TM) if (r.at >= since && r.name) { const c = chs[r.name] || (chs[r.name] = { name: r.name, watch: 0, stalls: 0, fails: 0 }); c.watch += r.watch; c.stalls += r.stalls; c.fails += r.fail }
         const channels = Object.values(chs).map(c => ({ ...c, stallsPerHour: c.watch ? +(c.stalls / (c.watch / 3600)).toFixed(1) : 0 }))
           .sort((a, b) => b.stallsPerHour - a.stallsPerHour).slice(0, 10);
-        return send(rs, 200, { hours, totals: tot, clients: rows, channels, notice: NOTICE });
+        const pls = {}; for (const r of TM) if (r.at >= since) { const k = r.plat || r.dev || 'web', c = pls[k] || (pls[k] = { plat: k, users: new Set(), sessions: 0, watch: 0, stalls: 0, stallMs: 0, fails: 0, tt: [] }); c.users.add(r.user); c.sessions++; c.watch += r.watch; c.stalls += r.stalls; c.stallMs += r.stallMs; c.fails += r.fail; if (r.ttff != null) c.tt.push(r.ttff) }
+        const platforms = Object.values(pls).map(c => { c.tt.sort((x, y) => x - y); return { plat: c.plat, clients: c.users.size, sessions: c.sessions, watchH: +(c.watch / 3600).toFixed(2),
+          stallsPerHour: c.watch ? +(c.stalls / (c.watch / 3600)).toFixed(1) : 0, bufferingPct: c.watch ? +((c.stallMs / 1000) / c.watch * 100).toFixed(2) : 0, fails: c.fails, ttff: c.tt.length ? c.tt[Math.floor(c.tt.length / 2)] : null }; })
+          .sort((x, y) => y.watchH - x.watchH);
+        return send(rs, 200, { hours, totals: tot, clients: rows, channels, platforms, notice: NOTICE });
       }
       if (parts[2] === 'sessions') {
         const user = (u.searchParams.get('user') || '').toLowerCase();
@@ -312,6 +320,10 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/' || u.pathname === '/index.html') {
       rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'site.html'), 'utf8'));
+    }
+    if (u.pathname === '/privacidade') {
+      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'privacidade.html'), 'utf8'));
     }
     // download do APK (coloque o arquivo em download/connect-tv.apk)
     if (u.pathname === '/download/connect-tv.apk') {

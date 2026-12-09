@@ -1,0 +1,7 @@
+{
+  "name": "connect-tv-smarttv",
+  "private": true,
+  "version": "1.1.0",
+  "scripts": { "build": "node build.js" },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}

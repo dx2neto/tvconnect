@@ -1,0 +1,19 @@
+// Gera os pacotes de Smart TV a partir de ../public/app.html
+//   dist/tv/tizen  -> Samsung (assinar e empacotar no Tizen Studio; sai tambem um .wgt sem assinatura)
+//   dist/tv/webos  -> LG (empacotar com "ares-package dist/tv/webos")
+const fs = require('fs'), path = require('path'), esbuild = require('esbuild');
+const SRC = path.join(__dirname, '..', 'public'), DIST = path.join(__dirname, '..', 'dist', 'tv');
+const SERVER = process.env.CONNECT_SERVER || 'https://tvconnect.com.br';
+let html = fs.readFileSync(path.join(SRC, 'app.html'), 'utf8');
+// TVs antigas tem navegador antigo: converte o JavaScript do app para um alvo compativel
+html = html.replace(/<script>([\s\S]*?)<\/script>/, (_, js) =>
+  `<script>window.CONNECT_TELEMETRY=${JSON.stringify(SERVER)};</script>\n<script>${esbuild.transformSync(js, { target: ['chrome53'], minify: false }).code.replace(/<\/script/g, '<\\/script')}</script>`);
+for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png']]]) {
+  const out = path.join(DIST, name);
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  fs.cpSync(path.join(SRC, 'vendor'), path.join(out, 'vendor'), { recursive: true });
+  fs.cpSync(path.join(SRC, 'assets'), path.join(out, 'assets'), { recursive: true });
+  for (const f of extra) fs.copyFileSync(path.join(__dirname, name, f), path.join(out, f));
+  fs.writeFileSync(path.join(out, 'index.html'), html);
+  console.log('ok', out);
+}

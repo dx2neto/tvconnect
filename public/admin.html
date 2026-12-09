@@ -59,6 +59,8 @@ code{background:#081230;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
   <div id="det"></div>
   <h2>Clientes (piores primeiro)</h2>
   <div class="tw"><table><thead><tr><th>Cliente</th><th>Situação</th><th>Sessões</th><th>Horas</th><th>Paradas/h</th><th>% travado</th><th>Falhas</th><th>Abre em</th><th>Rede</th><th>Qualid.</th><th>Aparelho</th><th>Pior canal</th><th>Visto</th></tr></thead><tbody id="cl"></tbody></table></div>
+  <h2>Por plataforma</h2>
+  <div class="tw"><table><thead><tr><th>Plataforma</th><th>Clientes</th><th>Sessões</th><th>Tempo</th><th>Paradas/h</th><th>% travado</th><th>Falhas</th><th>Abre em</th></tr></thead><tbody id="pf"></tbody></table></div>
   <h2>Canais com mais paradas</h2>
   <div class="tw"><table><thead><tr><th>Canal</th><th>Paradas/h</th><th>Falhas</th><th>Horas assistidas</th></tr></thead><tbody id="ch"></tbody></table></div>
   <p class="note">Cada linha vem dos próprios aplicativos dos clientes: tempo até abrir o canal, paradas, falhas, qualidade e rede estimada.
@@ -93,20 +95,22 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 const dur=h=>h<1?Math.round(h*60)+' min':h.toFixed(1)+' h';
 const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
 const ST={otimo:'Ótimo',atencao:'Atenção',ruim:'Ruim'},DV={tv:'TV',mobile:'Celular',web:'Navegador',app:'App'};
+const PL={android:'Android (celular)',androidtv:'Android TV',firetv:'Fire TV',tizen:'Samsung (Tizen)',webos:'LG (webOS)',ios:'iPhone/iPad','tv-web':'TV (navegador)',web:'Navegador'};
 async function ov(){
   const d=await api('overview?h='+$('hrs').value),t=d.totals;
   $('cards').innerHTML=[['Clientes ativos',t.clients,''],['Situação ruim',t.ruim,t.ruim?'bad':'ok'],['Atenção',t.atencao,t.atencao?'warn':'ok'],['Tempo assistido',dur(t.watchH),''],
     ['Abre o canal em',t.ttffMedian==null?'—':(t.ttffMedian/1000).toFixed(1)+' s','mediana · 90%: '+(t.ttffP90==null?'—':(t.ttffP90/1000).toFixed(1)+' s')],['Falhas',t.fails,t.fails?'warn':'ok']]
     .map(x=>`<div class="c"><small>${x[0]}</small><strong class="${x[2]}">${x[1]}</strong><em>${x[2]===''&&x[0]==='Clientes ativos'?t.sessions+' sessões':x[3]||''}</em></div>`).join('');
-  $('cl').innerHTML=d.clients.length?d.clients.map(c=>`<tr class="row" data-u="${esc(c.user)}"><td><b>${esc(c.user)}</b></td><td><span class="chip ${c.status}">${ST[c.status]}</span></td><td>${c.sessions}</td><td>${dur(c.watchH)}</td><td>${c.stallsPerHour}</td><td>${c.bufferingPct}%</td><td>${c.fails}</td><td>${c.ttff==null?'—':(c.ttff/1000).toFixed(1)+' s'}</td><td>${c.bwMbps==null?'—':c.bwMbps+' Mbps'}</td><td>${c.height?c.height+'p':'—'}</td><td>${DV[c.dev]||c.dev}${c.net?' · '+esc(c.net):''}</td><td>${esc(c.worstChannel||'—')}</td><td>${ago(c.last)}</td></tr>`).join('')
+  $('cl').innerHTML=d.clients.length?d.clients.map(c=>`<tr class="row" data-u="${esc(c.user)}"><td><b>${esc(c.user)}</b></td><td><span class="chip ${c.status}">${ST[c.status]}</span></td><td>${c.sessions}</td><td>${dur(c.watchH)}</td><td>${c.stallsPerHour}</td><td>${c.bufferingPct}%</td><td>${c.fails}</td><td>${c.ttff==null?'—':(c.ttff/1000).toFixed(1)+' s'}</td><td>${c.bwMbps==null?'—':c.bwMbps+' Mbps'}</td><td>${c.height?c.height+'p':'—'}</td><td>${esc(PL[c.plat]||DV[c.dev]||c.dev)}${c.net?' · '+esc(c.net):''}</td><td>${esc(c.worstChannel||'—')}</td><td>${ago(c.last)}</td></tr>`).join('')
     :'<tr><td colspan="13" class="empty">Ainda sem dados. Assim que os clientes assistirem pelo app, eles aparecem aqui.</td></tr>';
   $('ch').innerHTML=d.channels.length?d.channels.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.stallsPerHour}</td><td>${c.fails}</td><td>${(c.watch/3600).toFixed(1)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Sem dados.</td></tr>';
+  $('pf').innerHTML=(d.platforms||[]).length?d.platforms.map(c=>`<tr><td><b>${esc(PL[c.plat]||c.plat)}</b></td><td>${c.clients}</td><td>${c.sessions}</td><td>${dur(c.watchH)}</td><td>${c.stallsPerHour}</td><td>${c.bufferingPct}%</td><td>${c.fails}</td><td>${c.ttff==null?'—':(c.ttff/1000).toFixed(1)+' s'}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Sem dados.</td></tr>';
   document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>det(r.dataset.u));
   $('ns').textContent=d.notice&&d.notice.active?'Aviso no ar: “'+d.notice.text+'”':'Nenhum aviso no ar.';
 }
 async function det(u){
   const s=await api('sessions?user='+encodeURIComponent(u));
-  $('det').innerHTML=`<div class="det"><h2>${esc(u)} · últimas sessões <button class="btn g" onclick="$('det').innerHTML=''">Fechar</button></h2><div class="tw" style="margin:0"><table><thead><tr><th>Quando</th><th>Canal</th><th>Aparelho</th><th>Assistiu</th><th>Abriu em</th><th>Paradas</th><th>Travado</th><th>Qualid.</th><th>Rede</th><th>Falha</th></tr></thead><tbody>${s.map(r=>`<tr><td>${ago(r.at)}</td><td>${esc(r.name)}</td><td>${DV[r.dev]||r.dev}${r.plat?' · '+esc(r.plat):''}</td><td>${Math.round(r.watch/60)} min</td><td>${r.ttff==null?'—':(r.ttff/1000).toFixed(1)+' s'}</td><td>${r.stalls}</td><td>${(r.stallMs/1000).toFixed(0)} s</td><td>${r.h?r.h+'p':'—'}</td><td>${r.bw?(r.bw/1e6).toFixed(1)+' Mbps':'—'}</td><td>${r.fail?'<b class="bad">sim</b>':'—'}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Sem sessões.</td></tr>'}</tbody></table></div></div>`;
+  $('det').innerHTML=`<div class="det"><h2>${esc(u)} · últimas sessões <button class="btn g" onclick="$('det').innerHTML=''">Fechar</button></h2><div class="tw" style="margin:0"><table><thead><tr><th>Quando</th><th>Canal</th><th>Aparelho</th><th>Assistiu</th><th>Abriu em</th><th>Paradas</th><th>Travado</th><th>Qualid.</th><th>Rede</th><th>Falha</th></tr></thead><tbody>${s.map(r=>`<tr><td>${ago(r.at)}</td><td>${esc(r.name)}</td><td>${esc(PL[r.plat]||DV[r.dev]||r.dev)}</td><td>${Math.round(r.watch/60)} min</td><td>${r.ttff==null?'—':(r.ttff/1000).toFixed(1)+' s'}</td><td>${r.stalls}</td><td>${(r.stallMs/1000).toFixed(0)} s</td><td>${r.h?r.h+'p':'—'}</td><td>${r.bw?(r.bw/1e6).toFixed(1)+' Mbps':'—'}</td><td>${r.fail?'<b class="bad">sim</b>':'—'}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Sem sessões.</td></tr>'}</tbody></table></div></div>`;
   $('det').scrollIntoView({behavior:'smooth'});
 }
 async function pls(){

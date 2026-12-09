@@ -1,0 +1,14 @@
+{
+  "id": "br.com.telecomconnect.tv",
+  "version": "1.1.0",
+  "vendor": "Connect Telecom",
+  "type": "web",
+  "main": "index.html",
+  "title": "Connect TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#02257C",
+  "iconColor": "#02257C",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}
