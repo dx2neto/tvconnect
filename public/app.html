@@ -246,7 +246,8 @@ body.tv .sheet{border-radius:22px}
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const UP=(window.CONNECT_UPSTREAM||'https://tv.cnnct.net.br').replace(/\/$/,'');
-if(q.get('tv')==='1'||innerWidth>=1500)document.body.classList.add('tv');
+const UA=navigator.userAgent,IS_TV=/\b(AFT\w*|Android TV|SmartTV|SMART-TV|BRAVIA|Tizen|Web0S|HbbTV|CrKey)\b/i.test(UA)||(/Android/.test(UA)&&!/Mobile/.test(UA)&&!matchMedia('(pointer:coarse)').matches);
+if(q.get('tv')==='1'||innerWidth>=1500||IS_TV)document.body.classList.add('tv');
 let CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
 
 /* ---------- sessão (login direto na API Connect TV) ---------- */
