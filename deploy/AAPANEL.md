@@ -57,3 +57,10 @@ Permissão: `chmod 600 config.json`.
 - Se o proxy reverso do aaPanel tiver cache ligado, desligue-o para
   `/s/` e `/playlist.m3u`.
 - Para atualizar: envie os arquivos novos e use *Restart* no Node project.
+
+## 9. Velocidade
+- O `connect.js` já entrega HTML/JS comprimidos (brotli ou gzip), com ETag (resposta 304 quando nada mudou)
+  e cache de 7 dias em `/vendor/` e `/assets/`. O Nginx repassa a compressão do Node sem refazê-la.
+- No aaPanel, em *Website > tvconnect > SSL*, deixe o HTTP/2 ligado (vem ligado com o Let's Encrypt)
+  e ative *Force HTTPS* (evita um redirecionamento extra a cada acesso por `http://`).
+- Depois de `git pull`, as páginas em `public/` atualizam sozinhas; mudanças no `connect.js` precisam de *Restart*.
