@@ -108,6 +108,8 @@ body.tv .chip{outline:0}body.tv .chip:focus{box-shadow:0 0 0 3px var(--accent)}
 #play video{width:100%;height:100%;object-fit:contain;background:#000}
 .pov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .35s}
 .pov.hide{opacity:0}
+.pov.hide,.pov.hide *{pointer-events:none!important}   /* escondido: toque no video so traz o menu de volta, nao troca canal sem querer */
+#play.idle,#play.idle *{cursor:none}
 .ptop{display:flex;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) var(--pad) 40px;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);pointer-events:auto}
 .ptop .info{flex:1}.ptop b{font-size:1.15em;display:block}.ptop small{color:var(--mut)}
 .ptop .live{background:var(--live);font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px}
@@ -561,7 +563,7 @@ const SP={
 };
 window.__sp=()=>SP.stats();
 function toggleQ(){const p=$('qpanel');p.classList.toggle('on');if(p.classList.contains('on')){SP.renderQ();SP.paintStats();poke();const f=p.querySelector('.opt');f&&f.focus()}}
-function closeQ(){$('qpanel').classList.remove('on')}
+function closeQ(){const o=$('qpanel').classList.contains('on');$('qpanel').classList.remove('on');if(o)poke()}
 async function startPlay(u){
   const c=CH.find(x=>x.uid===u);if(!c){go('home');return}CUR=c;
   $('pt').textContent=c.name;$('ps').textContent='Canal '+c.number+' · '+c.group;$('qb').textContent='';
@@ -580,8 +582,26 @@ addEventListener('offline',()=>{if(SP.h)note('Sem internet. Reconectando…')});
 addEventListener('online',()=>{if(!SP.h)return;note('Reconectando…');SP.h.startLoad(-1);setTimeout(()=>note(''),2500);if($('perr').classList.contains('on'))retryPlay()});
 document.addEventListener('visibilitychange',()=>{const h=SP.h;if(!h||SP.st.audio)return;
   if(document.hidden)h.stopLoad();else{h.startLoad(-1);const lp=h.liveSyncPosition;if(isFinite(lp)&&SP.v.currentTime<lp-10)SP.v.currentTime=lp;SP.v.play().catch(()=>{})}});
-function poke(){$('pov').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>{if(!$('qpanel').classList.contains('on'))$('pov').classList.add('hide')},4500)}
-$('play').addEventListener('pointermove',poke);$('play').addEventListener('click',e=>{if(!e.target.closest('.card,.ico,.perr,.qpanel'))poke()});
+/* ---- modo so-video: sem mexer (mouse, toque ou controle) por alguns segundos, cards e botoes somem ---- */
+const IDLE_MS=4000;
+const ovHidden=()=>$('pov').classList.contains('hide');
+function hideOv(){
+  if($('qpanel').classList.contains('on')||$('perr').classList.contains('on')||!$('play').classList.contains('on'))return;
+  const a=document.activeElement;if(a&&$('pov').contains(a))a.blur();   /* foco nao fica preso num card invisivel */
+  $('pov').classList.add('hide');$('play').classList.add('idle')}
+function poke(){const was=ovHidden();$('pov').classList.remove('hide');$('play').classList.remove('idle');
+  clearTimeout(hideT);hideT=setTimeout(hideOv,IDLE_MS);
+  if(was&&document.body.classList.contains('tv')){const a=document.activeElement;   /* TV: volta com o foco no canal atual */
+    if(!a||!$('pov').contains(a)){const c=$('zap').querySelector('.cur')||$('zap').querySelector('.card');c&&c.focus({preventScroll:true})}}
+  return was}
+$('play').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.movementX&&!e.movementY)return;poke()});   /* ignora "movimento" falso de algumas TVs */
+$('play').addEventListener('pointerdown',e=>{if(poke())e.preventDefault()},true);
+$('play').addEventListener('click',e=>{if(!e.target.closest('.card,.ico,.perr,.qpanel'))poke()});
+$('play').addEventListener('wheel',poke,{passive:true});
+$('zap').addEventListener('scroll',()=>{if(!ovHidden())poke()},{passive:true});   /* arrastando a lista de canais: nao esconde */
+/* com o menu escondido, a 1a tecla de navegacao so mostra o menu (nao anda nem troca de canal) */
+addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||!ovHidden())return;
+  if(/^(Arrow(Up|Down|Left|Right)|Enter| )$/.test(e.key)){poke();e.preventDefault();e.stopImmediatePropagation()}},true);
 /* navegação por controle remoto (setas) */
 addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
