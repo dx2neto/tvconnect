@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="deepLink" type="assocarray" onChange="onDeepLink" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="#050B1F" />
+
+    <!-- cabecalho -->
+    <Poster id="headerLogo" uri="pkg:/images/logo.png" translation="[80,50]" width="330" height="86" />
+    <Label id="hint" translation="[1040,80]" width="800" horizAlign="right" color="#8FA3C8" text="">
+      <Font role="font" uri="font:SmallSystemFontFile" size="26" />
+    </Label>
+
+    <!-- login -->
+    <Group id="loginGroup" visible="false">
+      <Label translation="[0,300]" width="1920" horizAlign="center" color="#FFFFFF" text="Entre com sua conta Connect TV">
+        <Font role="font" uri="font:LargeBoldSystemFontFile" size="48" />
+      </Label>
+      <ButtonGroup id="loginButtons" translation="[660,430]" minWidth="600" />
+      <Label id="loginError" translation="[0,800]" width="1920" horizAlign="center" color="#FF6B6B" text="" />
+    </Group>
+
+    <!-- carregando / mensagens -->
+    <BusySpinner id="spinner" translation="[900,480]" visible="false" />
+    <Label id="status" translation="[0,620]" width="1920" horizAlign="center" color="#8FA3C8" text="" />
+
+    <!-- lista de canais -->
+    <RowList id="rows" visible="false"
+      translation="[80,190]"
+      itemComponentName="ChannelItem"
+      numRows="3"
+      itemSize="[1760,300]"
+      rowItemSize="[[300,220]]"
+      rowItemSpacing="[[28,0]]"
+      itemSpacing="[0,20]"
+      showRowLabel="[true]"
+      rowLabelOffset="[[0,12]]"
+      rowLabelColor="#3BB1FF"
+      rowFocusAnimationStyle="fixedFocusWrap"
+      vertFocusAnimationStyle="fixedFocus" />
+
+    <!-- player -->
+    <Video id="video" width="1920" height="1080" visible="false" enableUI="true" />
+    <Group id="banner" visible="false">
+      <Rectangle translation="[80,880]" width="900" height="120" color="#050B1FD0" />
+      <Label id="bannerText" translation="[110,900]" width="840" height="80" vertAlign="center" color="#FFFFFF">
+        <Font role="font" uri="font:LargeBoldSystemFontFile" size="40" />
+      </Label>
+    </Group>
+    <Timer id="bannerTimer" duration="4" />
+  </children>
+</component>
