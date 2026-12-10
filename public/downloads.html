@@ -166,11 +166,15 @@ footer{border-top:1px solid var(--line);padding:22px clamp(16px,5vw,56px) calc(2
     </section>
 
     <section class="card" id="roku">
-      <div class="hd"><div class="ic">🟪</div><div><h2>Roku</h2><small>Roku TV, Roku Express, Streaming Stick</small></div><span class="st soon">Em breve</span></div>
-      <p>O aplicativo para Roku está em desenvolvimento. Enquanto isso, você pode espelhar a tela do celular Android na Roku.</p>
-      <details><summary>Como assistir na Roku hoje</summary><ol>
-        <li>Na Roku, vá em <b>Configurações &gt; Sistema &gt; Espelhamento de tela</b> e deixe <b>Permitir</b>.</li>
-        <li>No celular Android, abra o Connect TV e use <b>Transmitir tela</b> / <b>Smart View</b> e escolha a Roku.</li>
+      <div class="hd"><div class="ic">🟪</div><div><h2>Roku</h2><small>Roku TV, Roku Express, Streaming Stick</small></div><span class="st" data-st="roku"></span></div>
+      <p>App próprio para Roku. Enquanto não está na Loja de Canais, instale pelo modo desenvolvedor, com um computador na mesma rede.</p>
+      <div class="acts" data-files="roku"></div>
+      <details><summary>Como instalar na Roku</summary><ol>
+        <li>Baixe o arquivo <b>.zip</b> acima no computador (não precisa descompactar).</li>
+        <li>No controle da Roku, aperte: <b>Casa 3x, Cima 2x, Direita, Esquerda, Direita, Esquerda, Direita</b>.</li>
+        <li>Anote o endereço IP que aparece, ative o instalador e crie uma senha.</li>
+        <li>No computador, abra <code>http://IP-DA-ROKU</code>, entre com o usuário <code>rokudev</code> e a senha criada, clique em <b>Upload</b>, escolha o .zip e depois em <b>Install</b>.</li>
+        <li>O Connect TV abre na hora e fica na tela inicial da Roku.</li>
       </ol></details>
     </section>
 
@@ -189,7 +193,7 @@ footer{border-top:1px solid var(--line);padding:22px clamp(16px,5vw,56px) calc(2
 (function(){
   function kb(n){return n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
   function dt(s){try{return new Date(s).toLocaleDateString('pt-BR')}catch(e){return ''}}
-  var LABEL={android:'⬇ Baixar APK',lg:'⬇ Baixar .ipk (LG)',samsung:'⬇ Baixar pacote Samsung'};
+  var LABEL={roku:'⬇ Baixar app Roku (.zip)',android:'⬇ Baixar APK',lg:'⬇ Baixar .ipk (LG)',samsung:'⬇ Baixar pacote Samsung'};
   // destaca o aparelho de quem esta abrindo a pagina
   var ua=navigator.userAgent,me=null;
   if(/AFT|Fire TV|Silk/i.test(ua))me='firetv';

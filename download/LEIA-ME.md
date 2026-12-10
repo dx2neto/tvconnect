@@ -8,6 +8,7 @@ A pagina https://tvconnect.com.br/downloads mostra so o que existir nesta pasta.
 | `connect-tv.apk`             | Android, Android TV/Google TV, Fire TV Stick |
 | `connect-tv-lg.ipk`          | LG (webOS)                                   |
 | `connect-tv-samsung.wgt`     | Samsung (Tizen)                              |
+| `connect-tv-roku.zip`        | Roku (gerado sozinho de tv/roku; envie so para substituir) |
 
 - Extensoes aceitas: .apk, .ipk, .wgt, .tpk, .zip (zip so aparece em Samsung se tiver "tizen" ou "samsung" no nome).
 - `tvconnect.com.br/apk` redireciona para o `connect-tv.apk` (endereco curto para o app Downloader na TV).
