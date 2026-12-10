@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="ChannelItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent" />
+    <field id="focusPercent" type="float" onChange="onFocus" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/ChannelItem.brs" />
+  <children>
+    <Rectangle id="card" width="300" height="220" color="#0E1A3A" />
+    <Poster id="logo" translation="[30,18]" width="240" height="130" loadWidth="240" loadHeight="130" loadDisplayMode="scaleToFit" />
+    <Label id="name" translation="[12,160]" width="276" height="50" horizAlign="center" vertAlign="center" color="#FFFFFF">
+      <Font role="font" uri="font:SmallSystemFontFile" size="24" />
+    </Label>
+  </children>
+</component>

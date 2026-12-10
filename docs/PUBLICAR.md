@@ -11,13 +11,16 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
+| Roku | `dist/connect-tv-roku.zip` (de `tv/roku`) | Roku Channel Store | developer.roku.com (gratis) |
 | Navegador / PWA | `https://tvconnect.com.br/app` | (sem loja) | - |
 
-Nao cobertos: **Roku** e **Apple TV (tvOS)** nao rodam aplicativo web; exigem um aplicativo
-nativo escrito do zero para cada um.
+Nao coberto: **Apple TV (tvOS)** nao roda aplicativo web; exige um aplicativo nativo.
+A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md`).
 
 ## Gerar os pacotes
 - Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease`
+- Roku: `cd tv/roku && zip -r ../../dist/connect-tv-roku.zip manifest source components images`
+  (no Windows: `Compress-Archive -Path tv\roku\manifest,tv\roku\source,tv\roku\components,tv\roku\images -DestinationPath dist\connect-tv-roku.zip`)
 - Smart TVs: `cd tv && npm install && npm run build` (gera `dist/tv/tizen` e `dist/tv/webos`)
 - LG: `npx ares-package ../dist/tv/webos -o ../dist/tv`
 - Samsung: abra `dist/tv/tizen` no Tizen Studio, crie o certificado Samsung (Certificate Manager)
