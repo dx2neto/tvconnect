@@ -11,13 +11,16 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
+| Roku | `dist/connect-tv-roku.zip` (de `tv/roku`) | Roku Channel Store | developer.roku.com (gratis) |
 | Navegador / PWA | `https://tvconnect.com.br/app` | (sem loja) | - |
 
-Nao cobertos: **Roku** e **Apple TV (tvOS)** nao rodam aplicativo web; exigem um aplicativo
-nativo escrito do zero para cada um.
+Nao coberto: **Apple TV (tvOS)** nao roda aplicativo web; exige um aplicativo nativo.
+A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md`).
 
 ## Gerar os pacotes
 - Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease`
+- Roku: `cd tv/roku && zip -r ../../dist/connect-tv-roku.zip manifest source components images`
+  (no Windows: `Compress-Archive -Path tv\roku\manifest,tv\roku\source,tv\roku\components,tv\roku\images -DestinationPath dist\connect-tv-roku.zip`)
 - Smart TVs: `cd tv && npm install && npm run build` (gera `dist/tv/tizen` e `dist/tv/webos`)
 - LG: `npx ares-package ../dist/tv/webos -o ../dist/tv`
 - Samsung: abra `dist/tv/tizen` no Tizen Studio, crie o certificado Samsung (Certificate Manager)
@@ -51,3 +54,10 @@ Aplicativo exclusivo para assinantes Connect Telecom.
 - Testado em navegador simulando Samsung e LG (teclas do controle, login, video). Nao testado em TV fisica.
 - TVs anteriores a 2022 tem navegador antigo: o JavaScript e convertido no build, mas o visual
   (CSS) pode precisar de ajustes. Teste num aparelho antigo antes de enviar para a loja.
+
+## Pagina de downloads (tvconnect.com.br/downloads)
+Coloque os pacotes na pasta `download/` do servidor (`/www/wwwroot/tvconnect/download`), pelo
+Gerenciador de Arquivos do aaPanel. A pagina mostra so o que existir la (veja `download/LEIA-ME.md`):
+`connect-tv.apk` (Android, Android TV, Fire Stick), `connect-tv-lg.ipk` (LG), `connect-tv-samsung.wgt` (Samsung).
+O endereco curto `tvconnect.com.br/apk` serve para digitar no app Downloader da TV.
+O site tambem e um PWA: no celular e no computador aparece "Instalar app" (manifest + service worker).
