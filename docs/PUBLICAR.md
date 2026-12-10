@@ -51,3 +51,10 @@ Aplicativo exclusivo para assinantes Connect Telecom.
 - Testado em navegador simulando Samsung e LG (teclas do controle, login, video). Nao testado em TV fisica.
 - TVs anteriores a 2022 tem navegador antigo: o JavaScript e convertido no build, mas o visual
   (CSS) pode precisar de ajustes. Teste num aparelho antigo antes de enviar para a loja.
+
+## Pagina de downloads (tvconnect.com.br/downloads)
+Coloque os pacotes na pasta `download/` do servidor (`/www/wwwroot/tvconnect/download`), pelo
+Gerenciador de Arquivos do aaPanel. A pagina mostra so o que existir la (veja `download/LEIA-ME.md`):
+`connect-tv.apk` (Android, Android TV, Fire Stick), `connect-tv-lg.ipk` (LG), `connect-tv-samsung.wgt` (Samsung).
+O endereco curto `tvconnect.com.br/apk` serve para digitar no app Downloader da TV.
+O site tambem e um PWA: no celular e no computador aparece "Instalar app" (manifest + service worker).

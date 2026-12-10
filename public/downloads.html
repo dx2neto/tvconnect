@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Connect TV"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="/assets/pwa.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baixar o Connect TV · Celular, Smart TV, Fire Stick</title>
+<meta name="description" content="Baixe o Connect TV para Android, Android TV, Fire TV Stick, Samsung, LG e iPhone, ou instale direto pelo navegador.">
+<meta name="theme-color" content="#02257C">
+<link rel="icon" href="/assets/icon.png">
+<style>
+:root{--brand:#02257C;--brand-2:#0091ff;--accent:#3bb1ff;--pink:#ec268f;--bg:#050b1f;--card:#0c1736;--line:rgba(255,255,255,.09);--txt:#f3f6ff;--mut:#8fa0cf;--ok:#2fd27a;--warn:#ffb020}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;line-height:1.5}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 85% -10%,rgba(0,145,255,.25),transparent 60%),radial-gradient(700px 500px at 0% 105%,rgba(236,38,143,.15),transparent 60%),var(--bg)}
+header{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) clamp(16px,5vw,56px) 14px}
+header img{height:34px}
+header nav{margin-left:auto;display:flex;gap:18px}
+header nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+header nav a:hover{color:var(--txt)}
+main{max-width:1100px;margin:0 auto;padding:10px clamp(16px,5vw,56px) 50px}
+h1{font-size:clamp(28px,5.4vw,46px);line-height:1.1;letter-spacing:-.4px;margin:14px 0 10px}
+h1 b{background:linear-gradient(90deg,var(--accent),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:clamp(15px,2.2vw,18px);max-width:640px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}
+.jump a{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.jump a.me{border-color:var(--accent);background:rgba(59,177,255,.14)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.card.me{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,177,255,.18)}
+.hd{display:flex;align-items:center;gap:14px}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.06);flex:none}
+.hd h2{font-size:18px;line-height:1.2}
+.hd small{display:block;color:var(--mut);font-size:13px;font-weight:500;margin-top:2px}
+.st{margin-left:auto;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.st.ok{background:rgba(47,210,122,.14);color:var(--ok)}
+.st.soon{background:rgba(255,176,32,.14);color:var(--warn)}
+.st.no{background:rgba(255,255,255,.07);color:var(--mut)}
+.card p{color:var(--mut);font-size:14.5px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:14px;font:700 15px/1.2 inherit;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--brand-2),var(--brand));border:0;cursor:pointer;text-align:center}
+.btn.g{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn[hidden]{display:none}
+.btn.off{opacity:.45;pointer-events:none}
+.meta{font-size:12.5px;color:var(--mut)}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--accent);list-style:none;display:flex;align-items:center;gap:6px;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+ol{margin:10px 0 2px 20px;color:var(--txt);font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+ol li::marker{color:var(--accent);font-weight:700}
+code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-size:.95em;word-break:break-all}
+.tip{background:rgba(59,177,255,.12);border:1px solid rgba(59,177,255,.35);border-radius:14px;padding:12px 14px;font-size:14px}
+.tip[hidden]{display:none}
+.note{margin-top:30px;color:var(--mut);font-size:14px;text-align:center}
+.note a,footer a{color:var(--accent);text-decoration:none}
+footer{border-top:1px solid var(--line);padding:22px clamp(16px,5vw,56px) calc(22px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:560px){
+  header nav a.hide-s{display:none}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px;border-radius:18px}
+  .jump{flex-wrap:nowrap;overflow-x:auto;margin:18px -16px 20px;padding:0 16px;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<header><a href="/"><img src="/assets/logo.png" alt="Connect TV"></a><nav><a class="hide-s" href="/">Início</a><a href="/app">Assistir</a></nav></header>
+
+<main>
+  <h1>Baixe o <b>Connect TV</b></h1>
+  <p class="lead">Escolha o seu aparelho. Em todos eles você entra com o mesmo usuário e senha da sua assinatura Connect TV.</p>
+
+  <nav class="jump" id="jump">
+    <a href="#pwa">Celular e PC</a><a href="#android">Android</a><a href="#androidtv">Android TV</a><a href="#firetv">Fire TV Stick</a><a href="#samsung">Samsung</a><a href="#lg">LG</a><a href="#iphone">iPhone</a><a href="#roku">Roku</a><a href="#appletv">Apple TV</a>
+  </nav>
+
+  <div class="grid">
+    <section class="card" id="pwa">
+      <div class="hd"><div class="ic">📲</div><div><h2>Instalar pelo navegador</h2><small>Celular, tablet, Windows, Mac, Chromebook</small></div><span class="st ok">Disponível</span></div>
+      <p>O jeito mais rápido: instala o app direto do site, sem loja, e ele se atualiza sozinho.</p>
+      <div class="acts"><button class="btn" data-install hidden>⬇ Instalar app</button><a class="btn g" href="/app">▶ Abrir no navegador</a></div>
+      <details><summary>Como instalar</summary><ol>
+        <li><b>Android (Chrome):</b> toque em <b>Instalar app</b> acima, ou no menu ⋮ &gt; <b>Instalar app</b> / <b>Adicionar à tela inicial</b>.</li>
+        <li><b>iPhone e iPad (Safari):</b> toque em <b>Compartilhar</b> (□↑) &gt; <b>Adicionar à Tela de Início</b>.</li>
+        <li><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar na barra de endereço, ou menu &gt; <b>Instalar Connect TV</b>.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="android">
+      <div class="hd"><div class="ic">🤖</div><div><h2>Android</h2><small>Celular e tablet</small></div><span class="st" data-st="android"></span></div>
+      <p>Aplicativo para Android 7 ou mais novo.</p>
+      <div class="acts" data-files="android"></div>
+      <details><summary>Como instalar o APK</summary><ol>
+        <li>Toque em <b>Baixar APK</b> e abra o arquivo quando o download terminar.</li>
+        <li>Se aparecer o aviso, toque em <b>Configurações</b> e ative <b>Permitir desta fonte</b>.</li>
+        <li>Volte e toque em <b>Instalar</b>. Depois é só abrir o Connect TV e entrar.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="androidtv">
+      <div class="hd"><div class="ic">📺</div><div><h2>Android TV e Google TV</h2><small>TCL, Philips, Sony, TV Box, Chromecast com Google TV</small></div><span class="st" data-st="android"></span></div>
+      <p>O mesmo aplicativo do Android, com tela própria para o controle remoto.</p>
+      <div class="acts" data-files="android"></div>
+      <details><summary>Como instalar na TV</summary><ol>
+        <li>Na TV, abra a <b>Play Store</b>, procure e instale o app <b>Downloader</b> (AFTVnews).</li>
+        <li>Em <b>Configurações &gt; Apps &gt; Segurança</b>, permita <b>Fontes desconhecidas</b> para o Downloader.</li>
+        <li>Abra o Downloader e digite o endereço <code>tvconnect.com.br/apk</code>.</li>
+        <li>Toque em <b>Instalar</b>. O Connect TV aparece na tela inicial da TV.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="firetv">
+      <div class="hd"><div class="ic">🔥</div><div><h2>Amazon Fire TV Stick</h2><small>Fire TV Stick, Stick 4K, Fire TV Cube</small></div><span class="st" data-st="android"></span></div>
+      <p>Funciona com o controle do Fire Stick. A instalação leva uns 2 minutos.</p>
+      <div class="acts" data-files="android"></div>
+      <details><summary>Como instalar no Fire Stick</summary><ol>
+        <li>Na tela inicial, vá em <b>Buscar</b> (lupa), digite <b>Downloader</b> e instale o app.</li>
+        <li>Vá em <b>Configurações &gt; Minha Fire TV &gt; Opções do desenvolvedor &gt; Instalar apps desconhecidos</b> e ative para o <b>Downloader</b>. Se não aparecer "Opções do desenvolvedor", entre em <b>Minha Fire TV &gt; Sobre</b> e clique 7 vezes no nome do aparelho.</li>
+        <li>Abra o Downloader e digite <code>tvconnect.com.br/apk</code>.</li>
+        <li>Clique em <b>Instalar</b> e depois em <b>Abrir</b>.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="samsung">
+      <div class="hd"><div class="ic">🟦</div><div><h2>Samsung Smart TV</h2><small>Tizen, modelos 2017 ou mais novos</small></div><span class="st" data-st="samsung"></span></div>
+      <p>Enquanto o app não está na loja da Samsung, você já pode assistir pelo navegador da TV.</p>
+      <div class="acts" data-files="samsung"></div>
+      <details><summary>Como usar na Samsung</summary><ol>
+        <li><b>Pelo navegador (mais fácil):</b> abra o app <b>Internet</b> da TV e acesse <code>tvconnect.com.br/app</code>. Adicione aos favoritos para abrir rápido.</li>
+        <li><b>Pelo pacote (técnico):</b> ative o <b>Modo Desenvolvedor</b> na TV (em <b>Apps</b>, digite 1 2 3 4 5 no controle), informe o IP do computador e instale o pacote <code>.wgt</code> pelo Tizen Studio com certificado Samsung.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="lg">
+      <div class="hd"><div class="ic">🟥</div><div><h2>LG Smart TV</h2><small>webOS, modelos 2018 ou mais novos</small></div><span class="st" data-st="lg"></span></div>
+      <p>Enquanto o app não está na LG Content Store, você já pode assistir pelo navegador da TV.</p>
+      <div class="acts" data-files="lg"></div>
+      <details><summary>Como usar na LG</summary><ol>
+        <li><b>Pelo navegador (mais fácil):</b> abra o <b>Navegador da Web</b> da TV e acesse <code>tvconnect.com.br/app</code>.</li>
+        <li><b>Pelo pacote (técnico):</b> instale o app <b>Developer Mode</b> pela LG Content Store, entre com uma conta LG Developer e ative o modo. No computador, instale o pacote <code>.ipk</code> com o <b>webOS Dev Manager</b> ou com <code>ares-install</code>.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="iphone">
+      <div class="hd"><div class="ic">🍎</div><div><h2>iPhone e iPad</h2><small>iOS 16.4 ou mais novo</small></div><span class="st ok">Disponível</span></div>
+      <p>Instale pelo Safari, sem App Store. O ícone fica na tela de início como um app comum.</p>
+      <div class="tip" id="ios-tip" hidden>No Safari, toque em <b>Compartilhar</b> (□↑) na barra de baixo e escolha <b>Adicionar à Tela de Início</b>.</div>
+      <div class="acts"><button class="btn" data-install hidden>⬇ Instalar no iPhone</button><a class="btn g" href="/app">▶ Abrir no Safari</a></div>
+      <details><summary>Como instalar</summary><ol>
+        <li>Abra <code>tvconnect.com.br</code> no <b>Safari</b>.</li>
+        <li>Toque em <b>Compartilhar</b> (□↑) e depois em <b>Adicionar à Tela de Início</b>.</li>
+        <li>Toque em <b>Adicionar</b>. Para ver na TV, use o <b>AirPlay</b> durante o vídeo.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="roku">
+      <div class="hd"><div class="ic">🟪</div><div><h2>Roku</h2><small>Roku TV, Roku Express, Streaming Stick</small></div><span class="st soon">Em breve</span></div>
+      <p>O aplicativo para Roku está em desenvolvimento. Enquanto isso, você pode espelhar a tela do celular Android na Roku.</p>
+      <details><summary>Como assistir na Roku hoje</summary><ol>
+        <li>Na Roku, vá em <b>Configurações &gt; Sistema &gt; Espelhamento de tela</b> e deixe <b>Permitir</b>.</li>
+        <li>No celular Android, abra o Connect TV e use <b>Transmitir tela</b> / <b>Smart View</b> e escolha a Roku.</li>
+      </ol></details>
+    </section>
+
+    <section class="card" id="appletv">
+      <div class="hd"><div class="ic">⬛</div><div><h2>Apple TV</h2><small>tvOS</small></div><span class="st soon">Em breve</span></div>
+      <p>Ainda sem app próprio. Use o iPhone ou iPad e envie o vídeo para a Apple TV pelo AirPlay.</p>
+    </section>
+  </div>
+
+  <p class="note">Problemas para instalar? Fale com a Connect Telecom em <a href="https://telecomconnect.com.br" rel="noopener">telecomconnect.com.br</a>.</p>
+</main>
+
+<footer>© Connect Telecom · <a href="/">tvconnect.com.br</a> · <a href="/privacidade">Política de Privacidade</a></footer>
+
+<script>
+(function(){
+  function kb(n){return n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function dt(s){try{return new Date(s).toLocaleDateString('pt-BR')}catch(e){return ''}}
+  var LABEL={android:'⬇ Baixar APK',lg:'⬇ Baixar .ipk (LG)',samsung:'⬇ Baixar pacote Samsung'};
+  // destaca o aparelho de quem esta abrindo a pagina
+  var ua=navigator.userAgent,me=null;
+  if(/AFT|Fire TV|Silk/i.test(ua))me='firetv';
+  else if(/Tizen|SMART-TV.*Samsung/i.test(ua))me='samsung';
+  else if(/Web0S|webOS|NetCast/i.test(ua))me='lg';
+  else if(/Roku/i.test(ua))me='roku';
+  else if(/Android/i.test(ua)&&/TV|BRAVIA|AFT|GoogleTV|SmartTV/i.test(ua))me='androidtv';
+  else if(/Android/i.test(ua))me='android';
+  else if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))me='iphone';
+  else me='pwa';
+  if(me&&!location.hash){
+    var c=document.getElementById(me),g=c.parentNode;c.classList.add('me');g.insertBefore(c,g.firstElementChild);
+    var j=document.querySelector('#jump a[href="#'+me+'"]');if(j){j.classList.add('me');j.parentNode.insertBefore(j,j.parentNode.firstChild)}
+  }
+  fetch('/api/downloads',{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return{files:[]}}).then(function(d){
+    var by={};(d.files||[]).forEach(function(f){(by[f.platform]=by[f.platform]||[]).push(f)});
+    document.querySelectorAll('[data-st]').forEach(function(s){
+      var has=by[s.dataset.st]&&by[s.dataset.st].length;
+      s.className='st '+(has?'ok':'soon');s.textContent=has?'Disponível':'Em breve';
+    });
+    document.querySelectorAll('[data-files]').forEach(function(box){
+      var p=box.dataset.files,fs=by[p]||[];
+      if(!fs.length){
+        box.innerHTML='<span class="btn off">Download em breve</span><a class="btn g" href="/app">▶ Usar pelo navegador</a>';return;
+      }
+      box.innerHTML=fs.map(function(f){
+        return '<a class="btn" href="'+f.url+'" download>'+(fs.length>1?'⬇ '+f.file:LABEL[p])+'</a>';
+      }).join('')+'<div class="meta" style="flex-basis:100%">'+fs.map(function(f){return f.file+' · '+kb(f.size)+' · atualizado em '+dt(f.updated)}).join('<br>')+'</div>';
+    });
+  });
+})();
+</script>
+</body>
+</html>

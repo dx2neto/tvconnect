@@ -10,3 +10,5 @@ dist/
 keystore.properties
 *.jks
 *.keystore
+download/*
+!download/LEIA-ME.md

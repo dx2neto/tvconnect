@@ -212,6 +212,7 @@ function readBody(rq, max = 20000) {
 function saveCfg() { fs.writeFileSync(CFG_PATH, JSON.stringify(CFG, null, 2), { mode: 0o600 }); }
 
 // ---- Servidor ------------------------------------------------------------
+const DOWNLOADS = require('./downloads');   // /downloads, /apk, /download/*, PWA
 http.createServer(async (rq, rs) => {
   try {
     const u = new URL(rq.url, PUBLIC);
@@ -224,6 +225,8 @@ http.createServer(async (rq, rs) => {
     }
 
     if (u.pathname === '/health') return send(rs, 200, { ok: true, subscribers: Object.keys(CFG.subscribers).length });
+    // pagina de downloads, PWA (manifest/service worker) e pacotes dos apps em download/
+    if (DOWNLOADS.handle(rq, rs, u)) return;
 
     // /playlist.m3u?key=...
     if (u.pathname === '/playlist.m3u') {
