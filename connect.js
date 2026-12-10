@@ -11,6 +11,7 @@ const https = require('https');
 const fs    = require('fs');
 const path  = require('path');
 const { URL } = require('url');
+const zlib  = require('zlib');
 
 let CFG;
 try { CFG = JSON.parse(fs.readFileSync(process.env.CONFIG_PATH || path.join(__dirname, 'config.json'), 'utf8')); }
@@ -39,13 +40,15 @@ const REFRESH_SKEW = 120;        // renova 2 min antes de expirar
 const CH_TTL = (CFG.channelsTtl || 300) * 1000;
 
 // ---- HTTP helper ---------------------------------------------------------
+// conexao reaproveitada com a API (evita um handshake TLS novo a cada chamada)
+const AGENT = new https.Agent({ keepAlive: true, maxSockets: 32, keepAliveMsecs: 15000 });
 function req(method, urlStr, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const data = body == null ? null : (typeof body === 'string' ? body : JSON.stringify(body));
     if (data != null && !headers['content-type']) headers['content-type'] = 'application/json';
     const r = https.request({
-      hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search,
+      hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, agent: AGENT,
       method, headers: { accept: 'application/json', 'x-app-type': 'app', ...headers },
     }, res => {
       let buf = '';
@@ -80,7 +83,19 @@ async function refresh(st) {
   const j = JSON.parse(r.body);
   return j.token ? { token: j.token, rtoken: st.rtoken, exp: jwtExp(j.token) } : null;
 }
-async function ensureToken(key) {
+const inflight = new Map();   // junta pedidos simultaneos numa so chamada a API
+function once(id, fn) {
+  if (inflight.has(id)) return inflight.get(id);
+  const p = fn().finally(() => inflight.delete(id));
+  inflight.set(id, p);
+  return p;
+}
+function ensureToken(key) {
+  const st = sessions.get(key);
+  if (st && st.exp > now() + REFRESH_SKEW) return Promise.resolve(st);   // caminho rapido, sem esperar
+  return once('tok:' + key, () => ensureToken_(key));
+}
+async function ensureToken_(key) {
   const sub = CFG.subscribers[key];
   if (!sub) throw Object.assign(new Error('assinante desconhecido'), { code: 404 });
   let st = sessions.get(key);
@@ -93,13 +108,24 @@ async function ensureToken(key) {
   sessions.set(key, st);
   return st;
 }
-async function getChannels(key) {
+const CH_STALE = 6 * 3600e3;   // lista vencida ainda serve por ate 6 h enquanto atualiza por tras
+async function fetchChannels(key) {
   const st = await ensureToken(key);
-  if (st.channels && Date.now() - st.channelsAt < CH_TTL) return st.channels;
   const r = await req('GET', `${API}/channels?t=${encodeURIComponent(st.token)}`);
   if (r.status !== 200) throw new Error(`channels: HTTP ${r.status}`);
-  st.channels = JSON.parse(r.body); st.channelsAt = Date.now();
-  return st.channels;
+  const s = sessions.get(key) || st;
+  s.channels = JSON.parse(r.body); s.channelsAt = Date.now(); s.chCache = null;
+  return s.channels;
+}
+async function getChannels(key) {
+  if (!CFG.subscribers[key]) throw Object.assign(new Error('assinante desconhecido'), { code: 404 });
+  const st = sessions.get(key), age = st && st.channels ? Date.now() - st.channelsAt : Infinity;
+  if (age < CH_TTL) return st.channels;                       // fresca: responde da memoria
+  if (age < CH_STALE) {                                       // vencida: responde ja e atualiza em segundo plano
+    once('ch:' + key, () => fetchChannels(key)).catch(e => console.warn('[canais]', e.message));
+    return st.channels;
+  }
+  return once('ch:' + key, () => fetchChannels(key));         // sem lista: espera (uma chamada so)
 }
 
 // ---- M3U -----------------------------------------------------------------
@@ -229,9 +255,8 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/playlist.m3u') {
       const key = u.searchParams.get('key');
       const ch = await getChannels(key);
-      rs.writeHead(200, { 'content-type': 'audio/x-mpegurl; charset=utf-8',
-        'content-disposition': 'inline; filename="connect-tv.m3u"' });
-      return rs.end(buildM3U(key, ch));
+      return sendBuf(rs, 200, { 'content-type': 'audio/x-mpegurl; charset=utf-8', 'cache-control': 'private, max-age=60',
+        'content-disposition': 'inline; filename="connect-tv.m3u"' }, buildM3U(key, ch));
     }
     // /s/<key>/<uid>.m3u8  -> 302 para o stream com token fresco
     if (parts[0] === 's' && parts.length === 3) {
@@ -239,22 +264,15 @@ http.createServer(async (rq, rs) => {
       const uid = parts[2].replace(/\.m3u8$/, '');
       const st = await ensureToken(key);
       const target = `${API}/media/n/${uid}/a/playlist.m3u8?ch=${uid}&t=${encodeURIComponent(st.token)}`;
-      rs.writeHead(302, { location: target }); return rs.end();
+      rs.writeHead(302, { location: target, 'cache-control': 'no-store' }); return rs.end();
     }
     // estáticos do painel (ex.: /vendor/hls.min.js)
     if (parts[0] === 'vendor' || parts[0] === 'assets') {
       const safe = parts.map(p => p.replace(/[^\w.@-]/g, '')).join('/');
-      const fp = path.join(__dirname, 'public', safe);
-      if (fp.startsWith(path.join(__dirname, 'public')) && fs.existsSync(fp)) {
-        const ext = path.extname(fp).toLowerCase();
-        const ct = ext === '.js' ? 'application/javascript' : ext === '.css' ? 'text/css' : ext === '.png' ? 'image/png' : 'application/octet-stream';
-        rs.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=86400' });
-        return rs.end(fs.readFileSync(fp));
-      }
+      const fp = path.join(PUB, safe);
+      if (fp.startsWith(PUB + path.sep) && fs.existsSync(fp) && fs.statSync(fp).isFile()) return serveFile(rq, rs, fp, ASSET_CACHE);
     }
-    if (u.pathname === '/app') {
-      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8'));
-    }
+    if (u.pathname === '/app') return serveFile(rq, rs, path.join(PUB, 'app.html'), HTML_CACHE);
     // ---- app: telemetria (publica, validada e limitada) e aviso ----
     if (u.pathname === '/api/telemetry' || u.pathname === '/api/notice') {
       rs.setHeader('access-control-allow-origin', '*'); rs.removeHeader('vary');
@@ -318,12 +336,10 @@ http.createServer(async (rq, rs) => {
     }
     // site publico (pagina inicial)
     if (u.pathname === '/' || u.pathname === '/index.html') {
-      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'site.html'), 'utf8'));
+      return serveFile(rq, rs, path.join(PUB, 'site.html'), HTML_CACHE);
     }
     if (u.pathname === '/privacidade') {
-      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      return rs.end(fs.readFileSync(path.join(__dirname, 'public', 'privacidade.html'), 'utf8'));
+      return serveFile(rq, rs, path.join(PUB, 'privacidade.html'), HTML_CACHE);
     }
     // download do APK (coloque o arquivo em download/connect-tv.apk)
     if (u.pathname === '/download/connect-tv.apk') {
@@ -343,19 +359,22 @@ http.createServer(async (rq, rs) => {
         rs.writeHead(ADMIN_PASS ? 401 : 403, { 'www-authenticate': 'Basic realm="Connect TV Admin"', 'content-type': 'text/plain; charset=utf-8' });
         return rs.end(msg);
       }
-      const html = fs.readFileSync(path.join(__dirname, 'public', 'admin.html'), 'utf8');
-      rs.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return rs.end(html);
+      return serveFile(rq, rs, path.join(PUB, 'admin.html'), 'private, no-cache');
     }
     // API p/ o painel: lista de canais em JSON
     if (u.pathname === '/api/channels') {
       const key = u.searchParams.get('key');
       const ch = await getChannels(key);
+      const st = sessions.get(key);
+      if (st && st.chCache && st.chCache.src === ch) return send(rs, 200, st.chCache.out);   // lista ja montada
       const list = ch.filter(c => (!c.status || c.status === 'on') && c.hls).map(c => ({
         uid: c.uid, name: c.name, number: c.number,
         logo: c.logo ? (c.logo.startsWith('http') ? c.logo : API + c.logo) : '',
         group: (c.categories_names && c.categories_names[0] && c.categories_names[0].name) || 'Connect TV',
       }));
-      return send(rs, 200, { count: list.length, playlist: `${PUBLIC}/playlist.m3u?key=${encodeURIComponent(key)}`, channels: list });
+      const out = { count: list.length, playlist: `${PUBLIC}/playlist.m3u?key=${encodeURIComponent(key)}`, channels: list };
+      if (st) st.chCache = { src: ch, out };
+      return send(rs, 200, out);
     }
     send(rs, 404, { error: 'not found' });
   } catch (e) {
@@ -371,4 +390,58 @@ http.createServer(async (rq, rs) => {
   try { fs.accessSync(DATA_DIR, fs.constants.W_OK); chk(true, 'pasta de dados gravavel: ' + DATA_DIR); } catch { chk(false, 'pasta de dados sem permissao de escrita: ' + DATA_DIR); }
 }).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `A porta ${PORT} ja esta em uso. Troque a porta (variavel PORT) e o proxy.` : e.message); process.exit(1); });
 
-function send(rs, code, obj) { rs.writeHead(code, { 'content-type': 'application/json' }); rs.end(JSON.stringify(obj)); }
+// ---- Resposta comprimida + arquivos estaticos em memoria -----------------
+function pickEnc(rq) {
+  const ae = String((rq && rq.headers['accept-encoding']) || '');
+  return /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
+}
+function compress(buf, enc) {
+  return enc === 'br'
+    ? zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } })
+    : zlib.gzipSync(buf, { level: 6 });
+}
+// envia texto/JSON comprimindo quando vale a pena (> 1 KB e o cliente aceita)
+function sendBuf(rs, code, headers, body) {
+  let buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+  const enc = buf.length > 1024 ? pickEnc(rs.req) : null;
+  if (enc) { buf = compress(buf, enc); headers['content-encoding'] = enc; headers.vary = headers.vary || 'Accept-Encoding'; }
+  headers['content-length'] = buf.length;
+  rs.writeHead(code, headers);
+  rs.end(rs.req && rs.req.method === 'HEAD' ? undefined : buf);
+}
+function send(rs, code, obj) { sendBuf(rs, code, { 'content-type': 'application/json; charset=utf-8' }, JSON.stringify(obj)); }
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const COMPRESSIBLE = /\.(html|js|css|svg|json)$/;
+const FILES = new Map();   // caminho -> { mtime, raw, gz, br, etag, type }
+// le o arquivo uma vez, guarda em memoria ja comprimido; recarrega sozinho se o arquivo mudar (git pull)
+function loadFile(fp) {
+  const st = fs.statSync(fp);
+  let f = FILES.get(fp);
+  if (f && f.mtime === st.mtimeMs && f.size === st.size) return f;
+  const raw = fs.readFileSync(fp);
+  f = { mtime: st.mtimeMs, size: st.size, raw, type: TYPES[path.extname(fp).toLowerCase()] || 'application/octet-stream',
+    etag: '"' + crypto.createHash('sha1').update(raw).digest('base64url').slice(0, 16) + '"' };
+  if (COMPRESSIBLE.test(fp) && raw.length > 1024) {
+    f.gz = zlib.gzipSync(raw, { level: 9 });
+    f.br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } });
+  }
+  FILES.set(fp, f);
+  return f;
+}
+// cacheControl: 'no-cache' para HTML (revalida com ETag, 304 barato) ou max-age longo para assets
+function serveFile(rq, rs, fp, cacheControl, extra = {}) {
+  const f = loadFile(fp);
+  const h = { 'content-type': f.type, 'cache-control': cacheControl, etag: f.etag, ...extra };
+  if (f.gz) h.vary = 'Accept-Encoding';
+  if (rq.headers['if-none-match'] === f.etag) { rs.writeHead(304, h); return rs.end(); }
+  const enc = f.gz ? pickEnc(rq) : null, body = enc === 'br' ? f.br : enc === 'gzip' ? f.gz : f.raw;
+  if (enc) h['content-encoding'] = enc;
+  h['content-length'] = body.length;
+  rs.writeHead(200, h);
+  rs.end(rq.method === 'HEAD' ? undefined : body);
+}
+const PUB = path.join(__dirname, 'public');
+const HTML_CACHE = 'no-cache';                                  // sempre confere, mas 304 se nao mudou
+const ASSET_CACHE = 'public, max-age=604800, stale-while-revalidate=86400';   // 7 dias
