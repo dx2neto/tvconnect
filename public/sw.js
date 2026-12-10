@@ -3,8 +3,8 @@
 // - Arquivos fixos (/assets, /vendor): responde do cache e atualiza por tras.
 // - Video, API, downloads e painel NUNCA passam pelo cache.
 // Ao mudar a lista abaixo ou a estrategia, troque a versao para limpar o cache antigo.
-const VERSION = 'ctv-v1';
-const PAGES = ['/', '/app', '/downloads'];
+const VERSION = 'ctv-v2';
+const PAGES = ['/', '/app', '/downloads', '/privacidade'];
 const STATIC = ['/vendor/hls.min.js', '/assets/logo.png', '/assets/icon.png', '/assets/pwa-192.png', '/assets/pwa-512.png'];
 const SKIP = /^\/(api|download|s|admin|health|playlist\.m3u|sw\.js)(\/|$)/;
 

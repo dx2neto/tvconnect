@@ -57,6 +57,13 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-siz
 .note{margin-top:30px;color:var(--mut);font-size:14px;text-align:center}
 .note a,footer a{color:var(--accent);text-decoration:none}
 footer{border-top:1px solid var(--line);padding:22px clamp(16px,5vw,56px) calc(22px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px;text-align:center}
+/* telas grandes (TV, 2K, 4K): amplia o site para manter a leitura confortavel */
+@media(min-width:1600px){html{zoom:1.15}}
+@media(min-width:1800px){html{zoom:1.35}}
+@media(min-width:2300px){html{zoom:1.75}}
+@media(min-width:3000px){html{zoom:2.4}}
+@media(min-width:5000px){html{zoom:3.2}}
+@media(min-width:1600px){.grid{grid-template-columns:repeat(3,1fr)}main{max-width:1280px}}
 @media(max-width:560px){
   header nav a.hide-s{display:none}
   .grid{grid-template-columns:1fr;gap:12px}
