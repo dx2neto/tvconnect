@@ -5,9 +5,9 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 | Plataforma | Arquivo | Loja | Conta |
 |---|---|---|---|
-| Android (celular/tablet) | `dist/release/connect-tv-1.1.aab` | Google Play | Play Console (US$ 25, unica vez) |
+| Android (celular/tablet) | `dist/release/connect-tv-1.2.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
-| Fire TV / Fire Stick | `dist/connect-tv-teste.apk` (gerar APK de release) | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV / Fire Stick | `dist/release/connect-tv-1.2.apk` | Amazon Appstore | developer.amazon.com (gratis) |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
@@ -16,6 +16,19 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 Nao coberto: **Apple TV (tvOS)** nao roda aplicativo web; exige um aplicativo nativo.
 A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md`).
+
+## Android: assinatura e requisitos da Play
+- O build Android mira o **Android 16 (API 36)**: a Play exige isso de apps de celular desde 31/08/2026
+  (apps so de TV aceitam API 34). Sobe `versionCode` em `mobile/android/app/build.gradle` a cada envio.
+- A chave de envio (upload key) fica **fora do repositorio**, na pasta `ConnectTV-chave-assinatura`
+  (`upload.jks` + `keystore.properties` com a senha). Copie `keystore.properties` para `mobile/android/`
+  antes do `bundleRelease` (o arquivo e ignorado pelo git). Faca backup da pasta em dois lugares.
+- Use o **Play App Signing** (padrao): o Google guarda a chave final; se a chave de envio se perder,
+  pede-se a troca no Play Console.
+- O mesmo `.aab` serve celular, Android TV/Google TV e TV box. Para aparecer na TV, ative o formato
+  Android TV no Play Console e envie capturas 1920x1080 e o banner 1280x720; a Google faz uma revisao
+  extra de qualidade para TV (navegacao so com controle, sem exigir toque).
+- Conta pessoal nova na Play: teste fechado com pelo menos 12 testadores por 14 dias antes de produção.
 
 ## Gerar os pacotes
 - Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease`
