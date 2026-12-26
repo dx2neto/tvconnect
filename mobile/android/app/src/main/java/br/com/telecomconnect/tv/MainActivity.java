@@ -18,7 +18,9 @@ public class MainActivity extends BridgeActivity {
         // TV box genérica nem sempre se identifica como TV: o app web reconhece "Android TV" no user agent.
         WebSettings settings = web.getSettings();
         String ua = settings.getUserAgentString();
-        if (isTv() && !ua.contains("Android TV")) settings.setUserAgentString(ua + " Android TV");
+        if (isTv() && !ua.contains("Android TV")) ua += " Android TV";
+        // Versão do app: o painel usa para exigir ou sugerir atualização.
+        settings.setUserAgentString(ua + " ConnectTV/" + version());
 
         // Voltar fecha player, busca e painéis; só sai do app quando não há nada aberto.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -29,6 +31,14 @@ public class MainActivity extends BridgeActivity {
                 });
             }
         });
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "0";
+        }
     }
 
     private boolean isTv() {

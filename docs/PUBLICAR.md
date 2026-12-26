@@ -5,9 +5,9 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 | Plataforma | Arquivo | Loja | Conta |
 |---|---|---|---|
-| Android (celular/tablet) | `dist/release/connect-tv-1.3.aab` | Google Play | Play Console (US$ 25, unica vez) |
+| Android (celular/tablet) | `dist/release/connect-tv-1.4.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
-| Fire TV / Fire Stick | `dist/release/connect-tv-1.3.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV / Fire Stick | `dist/release/connect-tv-1.4.apk` | Amazon Appstore | developer.amazon.com (gratis) |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
@@ -74,3 +74,9 @@ Gerenciador de Arquivos do aaPanel. A pagina mostra so o que existir la (veja `d
 `connect-tv.apk` (Android, Android TV, Fire Stick), `connect-tv-lg.ipk` (LG), `connect-tv-samsung.wgt` (Samsung).
 O endereco curto `tvconnect.com.br/apk` serve para digitar no app Downloader da TV.
 O site tambem e um PWA: no celular e no computador aparece "Instalar app" (manifest + service worker).
+
+## Gerenciar os aplicativos (painel /admin, aba "Aplicativos")
+Versao minima (obriga a atualizar), versao mais nova (sugere), manutencao, canais ocultos e contato do suporte.
+Vale para os apps feitos de `public/app.html`; Roku e Apple TV sao nativos e ainda nao leem `/api/config`.
+O controle de versao hoje so tem efeito no Android 1.4 ou mais novo, que informa a versao no user agent (`ConnectTV/1.4`).
+Os ajustes ficam em `data/apps.json`. Se o servidor cair, ninguem e bloqueado.

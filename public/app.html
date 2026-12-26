@@ -191,6 +191,9 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   body:not(.tv) .hero{min-height:300px;padding:36px}body:not(.tv) .hero h3{font-size:42px;max-width:calc(100% - 160px)}
   body:not(.tv) .hero .hlogo{width:120px;height:120px;right:32px;top:32px}
 }
+.gate{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;place-items:center;text-align:center;padding:28px}
+.gate.on{display:grid}.gate>div{width:min(460px,100%);display:flex;flex-direction:column;gap:16px}
+.gate .brandlogo{height:72px;align-self:center}.gate p{color:var(--mut);line-height:1.5}
 /* TV e caixinha (960x540 CSS): o login inteiro cabe na tela */
 @media(min-width:700px) and (max-height:620px){#login.on{padding:16px 28px}.lbox{gap:10px}.lbox .brandlogo{height:68px;margin-bottom:4px}.lbox p{margin-bottom:2px}.lbox .foot{margin-top:0}}
 /* telas 2K e 4K: amplia tudo para nao ficar minusculo (TVs 4K e monitores grandes) */
@@ -213,7 +216,7 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
     <label class="keep" tabindex="0"><input id="lk" tabindex="-1" type="checkbox" checked> Manter conectado neste aparelho</label>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn main" id="lbtn" type="submit"><span id="lbtx">Entrar</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
-    <div class="foot">Problemas para entrar? Fale com a Connect Telecom.</div>
+    <div class="foot">Problemas para entrar? Fale com a Connect Telecom<span id="sup"></span>.</div>
   </form>
 </section>
 
@@ -260,6 +263,8 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   <label class="inp"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="sq" placeholder="Nome, número ou categoria" oninput="runSearch()" autocomplete="off" spellcheck="false" autocapitalize="none"></label></div>
   <div class="sbody" id="sres"></div></section>
 <div id="numbox"></div>
+<div class="gate" id="gate" role="alertdialog" aria-labelledby="gt"><div><img class="brandlogo" src="assets/logo.png" alt="Connect"><h2 id="gt"></h2><p id="gx"></p>
+  <button class="btn main" id="gb" onclick="gateAction()"></button><button class="btn ghost2" id="gl" onclick="gateLater()">Agora não</button></div></div>
 <div class="sheetbg" id="sheet" onclick="if(event.target.id==='sheet')closeAccount()"><div class="sheet">
   <div class="who"><div class="ico avatar" id="sav">C</div><div><b id="suser">—</b><small>Assinante Connect TV</small></div></div>
   <label class="keep" tabindex="0"><input type="checkbox" id="pr1" onchange="ME.setPref('autoResume',this.checked)"> Abrir direto no último canal</label>
@@ -287,7 +292,7 @@ const TVKEY={10009:'Escape',461:'Escape',427:'ChannelUp',428:'ChannelDown',10252
 addEventListener('keydown',e=>{const k=TVKEY[e.keyCode];if(!k||e.key===k||e.__tv)return;e.preventDefault();e.stopImmediatePropagation();
   const n=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});n.__tv=1;(document.activeElement||document.body).dispatchEvent(n)},true);
 addEventListener('keydown',e=>{if(e.key!=='MediaPlayPause'||!location.hash.startsWith('#/play'))return;const v=document.getElementById('v');if(v)v.paused?v.play().catch(()=>{}):v.pause()});
-let CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
+let CHALL=[],CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
 
 /* ---------- sessão (login direto na API Connect TV) ---------- */
 const SK='connect.session';
@@ -319,9 +324,10 @@ async function loadChannels(){
   if(r.status===401){S.clear();throw new Error('no-session')}
   if(!r.ok)throw new Error('Não foi possível carregar os canais ('+r.status+').');
   const a=await r.json();
-  CH=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
+  CHALL=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
     logo:c.logo?(c.logo.startsWith('http')?c.logo:UP+c.logo):'',group:(c.categories_names&&c.categories_names[0]&&c.categories_names[0].name)||'Connect TV'}))
    .filter(c=>c.group!=='Adultos'&&c.rating<18);   /* conteudo adulto fora do app (politica das lojas) */
+  applyHidden();
 }
 async function doLogin(e){
   e.preventDefault();
@@ -332,7 +338,7 @@ async function doLogin(e){
   catch(x){er.textContent=x.message==='no-session'?'Sessão expirada. Entre novamente.':x.message}
   finally{b.disabled=false;$('lbtx').textContent='Entrar'}
 }
-function logout(){ME.d&&ME.save();ME.d=null;S.clear();CH=[];stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
+function logout(){ME.d&&ME.save();ME.d=null;S.clear();CH=[];CHALL=[];stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
 function openAccount(){const s=S.get();if(!s)return;$('pr1').checked=ME.pref('autoResume',document.body.classList.contains('tv'));$('pr2').checked=ME.pref('preload',true);$('suser').textContent=s.user;$('sav').textContent=s.user[0].toUpperCase();$('sheet').classList.add('on');const b=document.querySelector('#sheet .btn');b&&b.focus()}
 function closeAccount(){$('sheet').classList.remove('on')}
 
@@ -369,6 +375,29 @@ function renderGrid(){
   $('r2').innerHTML=l.map(c=>card(c)).join('');
   $('gcap').textContent=Object.keys(ME.d.use).length?'· seus canais primeiro':''}
 const rail=(t,l,why)=>l.length?`<div class="sec"><h4>${t}</h4><div class="rail">${l.map(c=>card(c,why&&why[c.uid])).join('')}</div></div>`:'';
+/* ---- Controle remoto pelo painel ADM: versao minima, manutencao, canais ocultos e suporte ----
+   Bloqueio so com resposta do servidor: se ele estiver fora do ar, o app segue funcionando. */
+const VER=(UA.match(/ConnectTV\/([\d.]+)/)||[])[1]||'';
+let RC={hidden:[]},GATE='',LATER='';
+try{RC.hidden=JSON.parse(localStorage.getItem('cn_hidden'))||[]}catch{}
+const older=(a,b)=>{if(!a||!b)return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<4;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0}return false};
+function applyHidden(){const h=new Set(RC.hidden);CH=CHALL.filter(c=>!h.has(String(c.number)))}
+async function loadConfig(){if(!TM.base)return;let c;
+  try{const r=await fetch(TM.base+'/api/config?plat='+PLAT,{cache:'no-store'});if(!r.ok)return;c=await r.json()}catch{return}
+  const before=String(RC.hidden);RC=Object.assign({hidden:[]},c);localStorage.setItem('cn_hidden',JSON.stringify(RC.hidden));
+  $('sup').textContent=RC.support?': '+RC.support:'';
+  if(before!==String(RC.hidden)&&CHALL.length){applyHidden();if($('home').classList.contains('on'))buildHome();else if(CUR&&!byUid(CUR.uid))go('home')}
+  const m=RC.maintenance||{},v=RC.version||{};
+  if(m.active)gate('manut','Em manutenção',m.text||'Voltamos em instantes.','Tentar de novo');
+  else if(older(VER,v.min))gate('min','Atualize o aplicativo','Esta versão não funciona mais. Instale a nova para continuar assistindo.',v.url?'Atualizar':'Tentar de novo');
+  else if(older(VER,v.latest)&&v.url&&LATER!==v.latest&&!$('play').classList.contains('on'))gate('nova','Nova versão disponível','Atualize para receber as melhorias mais recentes.','Atualizar');
+  else if(GATE&&!(GATE==='nova'&&older(VER,v.latest)&&LATER!==v.latest))ungate()}
+function gate(k,t,x,b){const novo=GATE!==k;GATE=k;$('gt').textContent=t;$('gx').textContent=x;$('gb').textContent=b;$('gl').style.display=k==='nova'?'':'none';$('gate').classList.add('on');if(k!=='nova')stop();if(novo)$('gb').focus()}
+function ungate(){const k=GATE;GATE='';$('gate').classList.remove('on');if(k!=='nova')route()}
+function gateLater(){LATER=(RC.version||{}).latest||'';ungate()}
+function gateAction(){const u=(RC.version||{}).url;if(GATE!=='manut'&&u)location.href=u;else loadConfig()}
+setInterval(()=>{if(!document.hidden)loadConfig()},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadConfig()});
 /* ---- Aviso da operadora (definido no painel ADM) ---- */
 let NID=0;
 async function loadNotice(){if(!TM.base)return;try{const r=await fetch(TM.base+'/api/notice',{cache:'no-store'});const n=await r.json(),el=$('notice');
@@ -463,6 +492,7 @@ function go(r){if(location.hash==='#/'+r)route();else location.hash='#/'+r}
 /* na TV o controle precisa de um campo ja focado para comecar */
 function showLogin(){$('login').classList.add('on');if(document.body.classList.contains('tv'))$('lu').focus()}
 async function route(){
+  if(GATE&&GATE!=='nova')return;   /* bloqueado pelo painel */
   const h=location.hash.replace('#/','')||'login';
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
   if(!S.get()){stop();showLogin();return}
@@ -489,7 +519,7 @@ const TM={
     if(w<3&&!fail)return;const x=sp.stats()||{};
     this.send({user:su.user,ch:sp.u,name:(CUR&&CUR.name)||'',dev:this.dev(),plat:PLAT,
       ttff:s.ttffSent?null:s.ttff,stalls:s.stalls-b.stalls,stallMs:s.stallMs-b.stallMs,sw:s.switches-b.sw,watch:w,h:x.h,bw:x.bw,
-      net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:'1'});
+      net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:VER||'web'});
     if(s.ttff!=null)s.ttffSent=1;
     if(keep){b.stalls=s.stalls;b.stallMs=s.stallMs;b.sw=s.switches;b.play=s.play}else s.sent=1}
 };
@@ -631,7 +661,7 @@ $('zap').addEventListener('scroll',()=>{if(!ovHidden())poke()},{passive:true}); 
 addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||!ovHidden())return;
   if(/^(Arrow(Up|Down|Left|Right)|Enter| )$/.test(e.key)){poke();e.preventDefault();e.stopImmediatePropagation()}},true);
 /* Voltar: fecha o que estiver aberto. Devolve false quando nao ha para onde voltar (o app Android usa isso para sair) */
-function goBack(){if($('qpanel').classList.contains('on')){closeQ();return true}if($('search').classList.contains('on')){closeSearch();return true}
+function goBack(){if(GATE==='nova'){gateLater();return true}if(GATE)return false;if($('qpanel').classList.contains('on')){closeQ();return true}if($('search').classList.contains('on')){closeSearch();return true}
   if($('sheet').classList.contains('on')){closeAccount();return true}if($('play').classList.contains('on')){go('home');return true}return false}
 /* navegação por controle remoto (setas) */
 addEventListener('keydown',e=>{
@@ -641,7 +671,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='Backspace'){if(!goBack()&&(PLAT==='tizen'||PLAT==='webos')&&$('home').classList.contains('on')&&confirm('Sair do Connect TV?'))exitApp();return}
   if(location.hash.startsWith('#/play')){poke();if(e.key==='ChannelUp'||e.key==='PageUp')return zap(1);if(e.key==='ChannelDown'||e.key==='PageDown')return zap(-1)}
   if(!K[e.key])return;const [dx,dy]=K[e.key],a=document.activeElement;
-  const root=$('sheet').classList.contains('on')?$('sheet'):$('search').classList.contains('on')?$('search'):$('qpanel').classList.contains('on')?$('qpanel'):location.hash.startsWith('#/play')?$('play'):$('login').classList.contains('on')?$('login'):$('home');
+  const root=GATE?$('gate'):$('sheet').classList.contains('on')?$('sheet'):$('search').classList.contains('on')?$('search'):$('qpanel').classList.contains('on')?$('qpanel'):location.hash.startsWith('#/play')?$('play'):$('login').classList.contains('on')?$('login'):$('home');
   const items=[...root.querySelectorAll('[tabindex="0"],.nav button,.btn,.ico,.inp input')].filter(x=>x.offsetParent&&x.tabIndex>=0);
   if(!items.includes(a)){(items[0]||{focus(){}}).focus();return e.preventDefault()}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
@@ -651,7 +681,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Enter'){if(numBuf){commitNum();return}const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u);else if(a&&a.classList.contains('chip')||a&&a.classList.contains('keep'))a.click()}});
 function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);play(CH[(i+d+CH.length)%CH.length].uid)}
-route();
+route();loadConfig();
 </script>
 </body>
 </html>

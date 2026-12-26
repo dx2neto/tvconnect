@@ -47,6 +47,7 @@ code{background:#081230;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
   <nav>
     <button class="on" data-t="ov">Qualidade dos clientes</button>
     <button data-t="pl">Playlists</button>
+    <button data-t="ap">Aplicativos</button>
     <button data-t="nt">Avisos</button>
   </nav>
 </header>
@@ -73,6 +74,22 @@ code{background:#081230;padding:2px 6px;border-radius:6px;font-size:12.5px;word-
   O app dos clientes não depende disto: cada cliente entra com o próprio login.</p>
   <div class="form"><input id="pu" placeholder="Usuário Connect TV"><input id="pp" type="password" placeholder="Senha"><button class="btn" id="padd">Adicionar</button></div>
   <div class="tw"><table><thead><tr><th>Usuário</th><th>Link da playlist</th><th></th></tr></thead><tbody id="pl"></tbody></table></div>
+</section>
+
+<section class="tab" id="t-ap">
+  <h2>Manutenção</h2>
+  <p class="note">Ligada, bloqueia todos os aplicativos e mostra a mensagem abaixo. Quem está assistindo é interrompido em até 5 minutos.</p>
+  <div class="form"><label><input type="checkbox" id="am" style="flex:none;min-width:0"> Em manutenção</label><input id="amx" maxlength="300" placeholder="Ex.: Voltamos às 6h."></div>
+  <h2>Versões</h2>
+  <p class="note"><b>Mínima</b>: quem tiver versão menor só continua depois de atualizar. <b>Mais nova</b>: sugere atualizar, mas deixa usar. Vazio = sem controle. O link precisa começar com https://.</p>
+  <div class="tw"><table><thead><tr><th>Aplicativo</th><th>Em uso (7 dias)</th><th>Mínima</th><th>Mais nova</th><th>Link para atualizar</th></tr></thead><tbody id="av"></tbody></table></div>
+  <h2>Canais ocultos</h2>
+  <p class="note">Números dos canais que não devem aparecer nos aplicativos, separados por vírgula. Vale para a tela do app; não cancela o acesso ao canal.</p>
+  <div class="form"><input id="ah" placeholder="Ex.: 12, 45, 103"></div>
+  <h2>Contato do suporte</h2>
+  <div class="form"><input id="as" maxlength="80" placeholder="Aparece na tela de login. Ex.: telefone ou WhatsApp"></div>
+  <button class="btn" id="asv">Salvar</button>
+  <p class="note" style="margin-top:14px">Os aplicativos consultam estes ajustes ao abrir, ao voltar para a tela e a cada 5 minutos. Roku e Apple TV ainda não obedecem a esta aba.</p>
 </section>
 
 <section class="tab" id="t-nt">
@@ -122,8 +139,19 @@ async function pls(){
 $('padd').onclick=async()=>{try{await api('subscribers',{method:'POST',body:JSON.stringify({username:$('pu').value,password:$('pp').value})});$('pu').value=$('pp').value='';pls();toast('Adicionada')}catch(e){toast('Preencha usuário e senha')}};
 const note=a=>async()=>{try{const r=await api('notice',{method:'POST',body:JSON.stringify({text:$('nx').value,level:$('nl').value,active:a})});toast(r.notice.active?'Aviso publicado':'Aviso retirado');ov()}catch(e){toast(e.message)}};
 $('non').onclick=note(true);$('noff').onclick=note(false);
+const AP=[['android','Android (celular)'],['androidtv','Android TV e TV box'],['firetv','Fire TV'],['ios','iPhone/iPad'],['tizen','Samsung (Tizen)'],['webos','LG (webOS)']];
+async function apps(){const d=await api('apps'),a=d.apps;$('am').checked=a.maintenance.active;$('amx').value=a.maintenance.text;$('ah').value=a.hidden.join(', ');$('as').value=a.support;
+  $('av').innerHTML=AP.map(([k,n])=>{const v=a.versions[k]||{},u=d.inUse.filter(x=>x.plat===k).map(x=>esc(x.v||'?')+' ('+x.clients+')').join(', ');
+    return`<tr data-p="${k}"><td><b>${n}</b></td><td>${u||'—'}</td><td><input data-f="min" size="6" placeholder="1.4" value="${esc(v.min)}"></td><td><input data-f="latest" size="6" placeholder="1.4" value="${esc(v.latest)}"></td><td><input data-f="url" size="38" placeholder="https://" value="${esc(v.url)}"></td></tr>`}).join('')}
+$('asv').onclick=async()=>{try{const versions={},bad=[];
+  document.querySelectorAll('#av tr').forEach(r=>{const f=k=>r.querySelector('[data-f='+k+']').value.trim(),x={min:f('min'),latest:f('latest'),url:f('url')};versions[r.dataset.p]=x;
+    if([x.min,x.latest].some(v=>v&&!/^\d{1,4}(\.\d{1,4}){0,3}$/.test(v))||x.url&&!/^https:\/\//.test(x.url))bad.push(r.querySelector('b').textContent)});
+  const hidden=$('ah').value.split(/[\s,;]+/).filter(Boolean);if(hidden.some(x=>!/^\d{1,5}$/.test(x)))bad.push('canais ocultos');
+  if(bad.length)return toast('Confira: '+bad.join(', '));
+  if($('am').checked&&!confirm('Ligar a manutenção bloqueia o aplicativo de todos os clientes. Continuar?'))return;
+  await api('apps',{method:'POST',body:JSON.stringify({maintenance:{active:$('am').checked,text:$('amx').value},support:$('as').value,hidden,versions})});await apps();toast('Salvo')}catch(e){toast(e.message)}};
 $('rf').onclick=()=>ov().catch(e=>toast(e.message));$('hrs').onchange=$('rf').onclick;
-ov().catch(e=>toast(e.message));pls().catch(()=>{});setInterval(()=>{if(!document.hidden)ov().catch(()=>{})},30000);
+ov().catch(e=>toast(e.message));pls().catch(()=>{});apps().catch(()=>{});setInterval(()=>{if(!document.hidden)ov().catch(()=>{})},30000);
 </script>
 </body>
 </html>
