@@ -9,7 +9,8 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "br.com.telecomconnect.tv"
-        minSdkVersion rootProject.ext.minSdkVersion
+        // a Protecao Automatica da Play exige API 24; o APK direto segue aceitando Android 6 (API 23)
+        minSdkVersion((project.findProperty('minSdk') ?: rootProject.ext.minSdkVersion) as Integer)
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 5
         versionName "1.4"

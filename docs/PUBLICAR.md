@@ -31,7 +31,7 @@ A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md
 - Conta pessoal nova na Play: teste fechado com pelo menos 12 testadores por 14 dias antes de produção.
 
 ## Gerar os pacotes
-- Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease`
+- Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease -PminSdk=24` (Play, Android 7+) e `./gradlew assembleRelease` (APK direto, Android 6+)
 - Roku: `cd tv/roku && zip -r ../../dist/connect-tv-roku.zip manifest source components images`
   (no Windows: `Compress-Archive -Path tv\roku\manifest,tv\roku\source,tv\roku\components,tv\roku\images -DestinationPath dist\connect-tv-roku.zip`)
 - Smart TVs: `cd tv && npm install && npm run build` (gera `dist/tv/tizen` e `dist/tv/webos`)
