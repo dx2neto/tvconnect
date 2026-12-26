@@ -175,7 +175,7 @@ body.tv .sheet{border-radius:22px}
 .shint b{color:var(--txt)}
 #numbox{position:fixed;top:calc(24px + env(safe-area-inset-top));right:24px;z-index:90;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);padding:14px 24px;border-radius:18px;font-size:2.4em;font-weight:800;display:none;text-align:center;border:1px solid var(--line)}
 #numbox.on{display:block}#numbox small{display:block;font-size:.34em;color:var(--accent);margin-top:2px;font-weight:700}
-.keep{outline:0}.keep:focus-within{color:var(--txt)}
+.keep{outline:0}.keep:focus-within{color:var(--txt)}.keep:focus{color:var(--txt);border-radius:8px;box-shadow:0 0 0 3px var(--accent)}
 
 /* ====== TAMANHOS DE TELA (celular, tablet, notebook, TV, 2K/4K) ====== */
 .hero h3,.hero small{max-width:calc(100% - 110px)}
@@ -191,6 +191,11 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   body:not(.tv) .hero{min-height:300px;padding:36px}body:not(.tv) .hero h3{font-size:42px;max-width:calc(100% - 160px)}
   body:not(.tv) .hero .hlogo{width:120px;height:120px;right:32px;top:32px}
 }
+.gate{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;place-items:center;text-align:center;padding:28px}
+.gate.on{display:grid}.gate>div{width:min(460px,100%);display:flex;flex-direction:column;gap:16px}
+.gate .brandlogo{height:72px;align-self:center}.gate p{color:var(--mut);line-height:1.5}
+/* TV e caixinha (960x540 CSS): o login inteiro cabe na tela */
+@media(min-width:700px) and (max-height:620px){#login.on{padding:16px 28px}.lbox{gap:10px}.lbox .brandlogo{height:68px;margin-bottom:4px}.lbox p{margin-bottom:2px}.lbox .foot{margin-top:0}}
 /* telas 2K e 4K: amplia tudo para nao ficar minusculo (TVs 4K e monitores grandes) */
 @media(min-width:2300px){html{zoom:1.3}}
 @media(min-width:3000px){html{zoom:2}}
@@ -208,10 +213,10 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
     <p>Entre com seu usuário e senha de assinante.</p>
     <label class="inp"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg><input id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="inp"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg><input id="lp" type="password" placeholder="Senha" autocomplete="current-password"></label>
-    <label class="keep"><input id="lk" type="checkbox" checked> Manter conectado neste aparelho</label>
+    <label class="keep" tabindex="0"><input id="lk" tabindex="-1" type="checkbox" checked> Manter conectado neste aparelho</label>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn main" id="lbtn" type="submit"><span id="lbtx">Entrar</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
-    <div class="foot">Problemas para entrar? Fale com a Connect Telecom.</div>
+    <div class="foot">Problemas para entrar? Fale com a Connect Telecom<span id="sup"></span>.</div>
   </form>
 </section>
 
@@ -228,8 +233,8 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   <div id="rails"></div>
   <div class="sec"><h4>Todos os canais <span class="cap" id="gcap"></span></h4><div class="gridc" id="r2"></div></div>
   <nav class="nav">
-    <button class="on"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Início</button>
-    <button><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7v2H7v2h10v-2h-3v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H3V5h18z"/></svg>Canais</button>
+    <button class="on" onclick="goTop()"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Início</button>
+    <button onclick="goAll()"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7v2H7v2h10v-2h-3v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H3V5h18z"/></svg>Canais</button>
     <button onclick="openSearch()"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5z"/></svg>Buscar</button>
     <button onclick="openAccount()"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Conta</button>
   </nav>
@@ -258,6 +263,8 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   <label class="inp"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="sq" placeholder="Nome, número ou categoria" oninput="runSearch()" autocomplete="off" spellcheck="false" autocapitalize="none"></label></div>
   <div class="sbody" id="sres"></div></section>
 <div id="numbox"></div>
+<div class="gate" id="gate" role="alertdialog" aria-labelledby="gt"><div><img class="brandlogo" src="assets/logo.png" alt="Connect"><h2 id="gt"></h2><p id="gx"></p>
+  <button class="btn main" id="gb" onclick="gateAction()"></button><button class="btn ghost2" id="gl" onclick="gateLater()">Agora não</button></div></div>
 <div class="sheetbg" id="sheet" onclick="if(event.target.id==='sheet')closeAccount()"><div class="sheet">
   <div class="who"><div class="ico avatar" id="sav">C</div><div><b id="suser">—</b><small>Assinante Connect TV</small></div></div>
   <label class="keep" tabindex="0"><input type="checkbox" id="pr1" onchange="ME.setPref('autoResume',this.checked)"> Abrir direto no último canal</label>
@@ -278,14 +285,15 @@ if(q.get('tv')==='1'||innerWidth>=1500||IS_TV)document.body.classList.add('tv');
 const PLAT=window.tizen||/Tizen/i.test(UA)?'tizen':/Web0S|webOS/i.test(UA)?'webos':/\bAFT\w*/.test(UA)?'firetv':window.Capacitor?(IS_TV?'androidtv':window.Capacitor.getPlatform()):IS_TV?'tv-web':'web';
 if(PLAT==='tizen'||PLAT==='webos')document.body.classList.add('tv');
 try{if(window.tizen&&tizen.tvinputdevice)tizen.tvinputdevice.registerKeyBatch(['0','1','2','3','4','5','6','7','8','9','ChannelUp','ChannelDown','MediaPlayPause','MediaPlay','MediaPause'])}catch(e){}
-function exitApp(){try{if(window.tizen)return tizen.application.getCurrentApplication().exit();if(window.webOS&&webOS.platformBack)return webOS.platformBack();if(PLAT==='webos')return window.close();
+function exitApp(){try{if(window.tizen)return tizen.application.getCurrentApplication().exit();if(PLAT==='webos'){const w=window.PalmSystem||window.webOSSystem;return w&&w.platformBack?w.platformBack():window.close()}   /* a TV LG decide: aviso de saida ou tela inicial, conforme a versao */
+ 
   if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)return Capacitor.Plugins.App.exitApp()}catch(e){}}
 /* controles de TV mandam codigos proprios: converte para as teclas que o app ja entende */
-const TVKEY={10009:'Escape',461:'Escape',427:'ChannelUp',428:'ChannelDown',10252:'MediaPlayPause',415:'MediaPlayPause',19:'MediaPlayPause'};
+const TVKEY={10009:'Escape',461:'Escape',427:'ChannelUp',428:'ChannelDown',10252:'MediaPlayPause',415:'MediaPlay',19:'MediaPause'};
 addEventListener('keydown',e=>{const k=TVKEY[e.keyCode];if(!k||e.key===k||e.__tv)return;e.preventDefault();e.stopImmediatePropagation();
   const n=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});n.__tv=1;(document.activeElement||document.body).dispatchEvent(n)},true);
-addEventListener('keydown',e=>{if(e.key!=='MediaPlayPause'||!location.hash.startsWith('#/play'))return;const v=document.getElementById('v');if(v)v.paused?v.play().catch(()=>{}):v.pause()});
-let CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
+addEventListener('keydown',e=>{if(!/^Media(PlayPause|Play|Pause)$/.test(e.key)||!location.hash.startsWith('#/play'))return;const v=document.getElementById('v');if(v)(e.key==='MediaPlay'||e.key==='MediaPlayPause'&&v.paused)?v.play().catch(()=>{}):v.pause()});
+let CHALL=[],CH=[],CUR=null,hls=null,hideT=null,FILTER='Todos',tried=false,forceTok=false;
 
 /* ---------- sessão (login direto na API Connect TV) ---------- */
 const SK='connect.session';
@@ -317,9 +325,10 @@ async function loadChannels(){
   if(r.status===401){S.clear();throw new Error('no-session')}
   if(!r.ok)throw new Error('Não foi possível carregar os canais ('+r.status+').');
   const a=await r.json();
-  CH=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
+  CHALL=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
     logo:c.logo?(c.logo.startsWith('http')?c.logo:UP+c.logo):'',group:(c.categories_names&&c.categories_names[0]&&c.categories_names[0].name)||'Connect TV'}))
    .filter(c=>c.group!=='Adultos'&&c.rating<18);   /* conteudo adulto fora do app (politica das lojas) */
+  applyHidden();
 }
 async function doLogin(e){
   e.preventDefault();
@@ -328,9 +337,10 @@ async function doLogin(e){
   b.disabled=true;$('lbtx').textContent='Entrando…';
   try{await login(u,p,$('lk').checked);await loadChannels();buildHome();$('lp').value='';go('home')}
   catch(x){er.textContent=x.message==='no-session'?'Sessão expirada. Entre novamente.':x.message}
-  finally{b.disabled=false;$('lbtx').textContent='Entrar'}
+  finally{b.disabled=false;$('lbtx').textContent='Entrar';
+    if($('login').classList.contains('on')&&document.body.classList.contains('tv'))b.focus()}   /* desativar o botao tira o foco: sem isto o controle fica perdido apos senha errada */
 }
-function logout(){ME.d&&ME.save();ME.d=null;S.clear();CH=[];stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
+function logout(){ME.d&&ME.save();ME.d=null;S.clear();CH=[];CHALL=[];stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
 function openAccount(){const s=S.get();if(!s)return;$('pr1').checked=ME.pref('autoResume',document.body.classList.contains('tv'));$('pr2').checked=ME.pref('preload',true);$('suser').textContent=s.user;$('sav').textContent=s.user[0].toUpperCase();$('sheet').classList.add('on');const b=document.querySelector('#sheet .btn');b&&b.focus()}
 function closeAccount(){$('sheet').classList.remove('on')}
 
@@ -367,6 +377,29 @@ function renderGrid(){
   $('r2').innerHTML=l.map(c=>card(c)).join('');
   $('gcap').textContent=Object.keys(ME.d.use).length?'· seus canais primeiro':''}
 const rail=(t,l,why)=>l.length?`<div class="sec"><h4>${t}</h4><div class="rail">${l.map(c=>card(c,why&&why[c.uid])).join('')}</div></div>`:'';
+/* ---- Controle remoto pelo painel ADM: versao minima, manutencao, canais ocultos e suporte ----
+   Bloqueio so com resposta do servidor: se ele estiver fora do ar, o app segue funcionando. */
+const VER=(UA.match(/ConnectTV\/([\d.]+)/)||[])[1]||'';
+let RC={hidden:[]},GATE='',LATER='';
+try{RC.hidden=JSON.parse(localStorage.getItem('cn_hidden'))||[]}catch{}
+const older=(a,b)=>{if(!a||!b)return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<4;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0}return false};
+function applyHidden(){const h=new Set(RC.hidden);CH=CHALL.filter(c=>!h.has(String(c.number)))}
+async function loadConfig(){if(!TM.base)return;let c;
+  try{const r=await fetch(TM.base+'/api/config?plat='+PLAT,{cache:'no-store'});if(!r.ok)return;c=await r.json()}catch{return}
+  const before=String(RC.hidden);RC=Object.assign({hidden:[]},c);localStorage.setItem('cn_hidden',JSON.stringify(RC.hidden));
+  $('sup').textContent=RC.support?': '+RC.support:'';
+  if(before!==String(RC.hidden)&&CHALL.length){applyHidden();if($('home').classList.contains('on'))buildHome();else if(CUR&&!byUid(CUR.uid))go('home')}
+  const m=RC.maintenance||{},v=RC.version||{};
+  if(m.active)gate('manut','Em manutenção',m.text||'Voltamos em instantes.','Tentar de novo');
+  else if(older(VER,v.min))gate('min','Atualize o aplicativo','Esta versão não funciona mais. Instale a nova para continuar assistindo.',v.url?'Atualizar':'Tentar de novo');
+  else if(older(VER,v.latest)&&v.url&&LATER!==v.latest&&!$('play').classList.contains('on'))gate('nova','Nova versão disponível','Atualize para receber as melhorias mais recentes.','Atualizar');
+  else if(GATE&&!(GATE==='nova'&&older(VER,v.latest)&&LATER!==v.latest))ungate()}
+function gate(k,t,x,b){const novo=GATE!==k;GATE=k;$('gt').textContent=t;$('gx').textContent=x;$('gb').textContent=b;$('gl').style.display=k==='nova'?'':'none';$('gate').classList.add('on');if(k!=='nova')stop();if(novo)$('gb').focus()}
+function ungate(){const k=GATE;GATE='';$('gate').classList.remove('on');if(k!=='nova')route()}
+function gateLater(){LATER=(RC.version||{}).latest||'';ungate()}
+function gateAction(){const u=(RC.version||{}).url;if(GATE!=='manut'&&u)location.href=u;else loadConfig()}
+setInterval(()=>{if(!document.hidden)loadConfig()},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadConfig()});
 /* ---- Aviso da operadora (definido no painel ADM) ---- */
 let NID=0;
 async function loadNotice(){if(!TM.base)return;try{const r=await fetch(TM.base+'/api/notice',{cache:'no-store'});const n=await r.json(),el=$('notice');
@@ -457,14 +490,20 @@ document.body.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c&&c.dataset.u)return play(c.dataset.u);
   const h=e.target.closest('.chip');if(h){FILTER=h.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===h));renderGrid()}
 });
+/* menu: Inicio volta ao topo; Canais desce ate a lista completa */
+function goTop(){scrollTo(0,0);const b=document.querySelector('#hero .btn');b&&b.focus({preventScroll:true})}
+function goAll(){const g=$('r2'),c=g.querySelector('.card');g.parentNode.scrollIntoView(true);c&&c.focus({preventScroll:true})}
 function go(r){if(location.hash==='#/'+r)route();else location.hash='#/'+r}
+/* na TV o controle precisa de um campo ja focado para comecar */
+function showLogin(){$('login').classList.add('on');if(document.body.classList.contains('tv'))$('lu').focus()}
 async function route(){
+  if(GATE&&GATE!=='nova')return;   /* bloqueado pelo painel */
   const h=location.hash.replace('#/','')||'login';
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
-  if(!S.get()){stop();$('login').classList.add('on');return}
-  if(!CH.length){try{await loadChannels();buildHome()}catch(e){if(e.message==='no-session'){stop();$('login').classList.add('on');return}$('login').classList.add('on');$('lerr').textContent=e.message;return}}
+  if(!S.get()){stop();showLogin();return}
+  if(!CH.length){try{await loadChannels();buildHome()}catch(e){if(e.message==='no-session'){stop();showLogin();return}showLogin();$('lerr').textContent=e.message;return}}
   if(h.startsWith('play/')){$('play').classList.add('on');startPlay(h.split('/')[1])}
-  else{stop();$('home').classList.add('on');if(CH.length){buildHome();autoResumeOnce()}}
+  else{stop();$('home').classList.add('on');if(CH.length){buildHome();if(document.body.classList.contains('tv'))goTop();autoResumeOnce()}}
 }
 addEventListener('hashchange',route);
 function play(u){tried=false;closeSearch();go('play/'+u)}
@@ -485,7 +524,7 @@ const TM={
     if(w<3&&!fail)return;const x=sp.stats()||{};
     this.send({user:su.user,ch:sp.u,name:(CUR&&CUR.name)||'',dev:this.dev(),plat:PLAT,
       ttff:s.ttffSent?null:s.ttff,stalls:s.stalls-b.stalls,stallMs:s.stallMs-b.stallMs,sw:s.switches-b.sw,watch:w,h:x.h,bw:x.bw,
-      net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:'1'});
+      net:(navigator.connection||{}).effectiveType||'',fail:fail?1:0,v:VER||'web'});
     if(s.ttff!=null)s.ttffSent=1;
     if(keep){b.stalls=s.stalls;b.stallMs=s.stallMs;b.sw=s.switches;b.play=s.play}else s.sent=1}
 };
@@ -626,24 +665,28 @@ $('zap').addEventListener('scroll',()=>{if(!ovHidden())poke()},{passive:true}); 
 /* com o menu escondido, a 1a tecla de navegacao so mostra o menu (nao anda nem troca de canal) */
 addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||!ovHidden())return;
   if(/^(Arrow(Up|Down|Left|Right)|Enter| )$/.test(e.key)){poke();e.preventDefault();e.stopImmediatePropagation()}},true);
+/* Voltar: fecha o que estiver aberto. Devolve false quando nao ha para onde voltar (o app Android usa isso para sair) */
+function goBack(){if(GATE==='nova'){gateLater();return true}if(GATE)return false;if($('qpanel').classList.contains('on')){closeQ();return true}if($('search').classList.contains('on')){closeSearch();return true}
+  if($('sheet').classList.contains('on')){closeAccount();return true}if($('play').classList.contains('on')){go('home');return true}return false}
 /* navegação por controle remoto (setas) */
 addEventListener('keydown',e=>{
-  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  /* num campo de texto, so sair (cima/baixo) e voltar; o resto e do teclado */
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!/^(ArrowUp|ArrowDown|Escape)$/.test(e.key))return;
   const K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-  if(e.key==='Escape'||e.key==='Backspace'){if($('qpanel').classList.contains('on'))return closeQ();if($('search').classList.contains('on'))return closeSearch();if($('sheet').classList.contains('on'))return closeAccount();if(location.hash.startsWith('#/play'))return go('home');if((PLAT==='tizen'||PLAT==='webos')&&$('home').classList.contains('on')&&confirm('Sair do Connect TV?'))exitApp();return}
+  if(e.key==='Escape'||e.key==='Backspace'){if(!goBack()&&(PLAT==='webos'||PLAT==='tizen'&&confirm('Sair do Connect TV?')))exitApp();return}
   if(location.hash.startsWith('#/play')){poke();if(e.key==='ChannelUp'||e.key==='PageUp')return zap(1);if(e.key==='ChannelDown'||e.key==='PageDown')return zap(-1)}
   if(!K[e.key])return;const [dx,dy]=K[e.key],a=document.activeElement;
-  const root=$('sheet').classList.contains('on')?$('sheet'):$('search').classList.contains('on')?$('search'):$('qpanel').classList.contains('on')?$('qpanel'):location.hash.startsWith('#/play')?$('play'):$('home');
-  const items=[...root.querySelectorAll('[tabindex="0"],.nav button,.btn,.ico')].filter(x=>x.offsetParent);
+  const root=GATE?$('gate'):$('sheet').classList.contains('on')?$('sheet'):$('search').classList.contains('on')?$('search'):$('qpanel').classList.contains('on')?$('qpanel'):location.hash.startsWith('#/play')?$('play'):$('login').classList.contains('on')?$('login'):$('home');
+  const items=[...root.querySelectorAll('[tabindex="0"],.nav button,.notice button,.btn,.ico,.inp input')].filter(x=>x.offsetParent&&x.tabIndex>=0);
   if(!items.includes(a)){(items[0]||{focus(){}}).focus();return e.preventDefault()}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   items.forEach(n=>{if(n===a)return;const b=n.getBoundingClientRect(),x=b.left+b.width/2-cx,y=b.top+b.height/2-cy;
     if(dx&&Math.sign(x)!==dx||dy&&Math.sign(y)!==dy)return;const s=(dx?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3);if(s<bs){bs=s;best=n}});
   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
 });
-addEventListener('keydown',e=>{if(e.key==='Enter'){if(numBuf){commitNum();return}const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u);else if(a&&a.classList.contains('chip'))a.click()}});
+addEventListener('keydown',e=>{if(e.key==='Enter'){if(numBuf){commitNum();return}const a=document.activeElement;if(a&&a.classList.contains('card'))play(a.dataset.u);else if(a&&a.classList.contains('chip')||a&&a.classList.contains('keep')){a.click();a.focus()}}});
 function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);play(CH[(i+d+CH.length)%CH.length].uid)}
-route();
+route();loadConfig();
 </script>
 </body>
 </html>

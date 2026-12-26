@@ -181,6 +181,23 @@ try {
 let NOTICE = { id: 0, text: '', level: 'info', active: false };
 try { NOTICE = JSON.parse(fs.readFileSync(NOTICE_FILE, 'utf8')); } catch {}
 
+// controle remoto dos aplicativos (aba "Aplicativos" do painel)
+const APPS_FILE = path.join(DATA_DIR, 'apps.json');
+const APP_PLATS = ['android', 'androidtv', 'firetv', 'ios', 'tizen', 'webos'];
+let APPS = { maintenance: { active: false, text: '' }, support: '', hidden: [], versions: {} };
+try { APPS = cleanApps(JSON.parse(fs.readFileSync(APPS_FILE, 'utf8'))); } catch {}
+function cleanApps(b) {
+  b = b && typeof b === 'object' ? b : {};
+  const m = b.maintenance || {}, ver = v => (/^\d{1,4}(\.\d{1,4}){0,3}$/.test(v || '') ? v : ''), versions = {};
+  for (const p of APP_PLATS) {
+    const x = (b.versions || {})[p] || {}, url = String(x.url || '').trim();
+    versions[p] = { min: ver(x.min), latest: ver(x.latest), url: /^https:\/\/[^\s"'<>]{4,300}$/.test(url) ? url : '' };
+  }
+  const hidden = [...new Set((Array.isArray(b.hidden) ? b.hidden : []).map(x => String(x).trim()).filter(x => /^\d{1,5}$/.test(x)))].slice(0, 500);
+  return { maintenance: { active: !!m.active, text: String(m.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300) },
+    support: String(b.support || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80), hidden, versions };
+}
+
 const num = (v, max) => { v = Number(v); return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0; };
 const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const rate = new Map();                        // limite simples por IP: 60 envios / minuto
@@ -277,7 +294,7 @@ http.createServer(async (rq, rs) => {
     }
     if (u.pathname === '/app') return serveFile(rq, rs, path.join(PUB, 'app.html'), HTML_CACHE);
     // ---- app: telemetria (publica, validada e limitada) e aviso ----
-    if (u.pathname === '/api/telemetry' || u.pathname === '/api/notice') {
+    if (u.pathname === '/api/telemetry' || u.pathname === '/api/notice' || u.pathname === '/api/config') {
       rs.setHeader('access-control-allow-origin', '*'); rs.removeHeader('vary');
       if (rq.method === 'OPTIONS') { rs.setHeader('access-control-allow-headers', 'content-type'); rs.writeHead(204); return rs.end(); }
     }
@@ -290,6 +307,11 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/api/notice') {
       rs.setHeader('cache-control', 'no-store');
       return send(rs, 200, NOTICE.active && NOTICE.text ? { id: NOTICE.id, text: NOTICE.text, level: NOTICE.level } : { id: 0 });
+    }
+    if (u.pathname === '/api/config') {
+      const p = u.searchParams.get('plat');
+      rs.setHeader('cache-control', 'no-store');
+      return send(rs, 200, { maintenance: APPS.maintenance, support: APPS.support, hidden: APPS.hidden, version: APPS.versions[APP_PLATS.includes(p) ? p : ''] || {} });
     }
     // ---- API do painel ADM (Basic auth + cabecalho anti-CSRF nos POST/DELETE) ----
     if (parts[0] === 'admin' && parts[1] === 'api') {
@@ -328,6 +350,16 @@ http.createServer(async (rq, rs) => {
           return send(rs, 200, { ok: true, key });
         }
         if (rq.method === 'DELETE' && parts[3]) { delete CFG.subscribers[parts[3]]; sessions.delete(parts[3]); saveCfg(); return send(rs, 200, { ok: true }); }
+      }
+      if (parts[2] === 'apps') {
+        if (rq.method === 'POST') {
+          APPS = cleanApps(JSON.parse(await readBody(rq)));
+          fs.writeFileSync(APPS_FILE, JSON.stringify(APPS));
+        }
+        const since = Date.now() - 7 * 86400e3, lastBy = new Map();   // ultima versao vista de cada cliente em cada plataforma (7 dias)
+        for (const r of TM) if (r.at >= since) lastBy.set(r.user + '|' + r.plat, r);
+        const use = {}; for (const r of lastBy.values()) { const k = r.plat + '|' + r.v; use[k] = use[k] || { plat: r.plat, v: r.v, clients: 0 }; use[k].clients++ }
+        return send(rs, 200, { apps: APPS, inUse: Object.values(use).sort((a, b) => b.clients - a.clients) });
       }
       if (parts[2] === 'notice' && rq.method === 'POST') {
         const b = JSON.parse(await readBody(rq));

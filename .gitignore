@@ -12,3 +12,4 @@ keystore.properties
 *.keystore
 download/*
 !download/LEIA-ME.md
+data/

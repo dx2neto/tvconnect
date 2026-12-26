@@ -3,6 +3,11 @@
   "appName": "Connect TV",
   "webDir": "www",
   "backgroundColor": "#02257C",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "always" }
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "ios": {
+    "contentInset": "always"
+  }
 }
