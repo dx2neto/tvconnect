@@ -8,11 +8,17 @@ let html = fs.readFileSync(path.join(SRC, 'app.html'), 'utf8');
 // TVs antigas tem navegador antigo: converte o JavaScript do app para um alvo compativel
 html = html.replace(/<script>([\s\S]*?)<\/script>/, (_, js) =>
   `<script>window.CONNECT_TELEMETRY=${JSON.stringify(SERVER)};</script>\n<script>${esbuild.transformSync(js, { target: ['chrome53'], minify: false }).code.replace(/<\/script/g, '<\\/script')}</script>`);
-for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png']]]) {
+// Tira o que e so do site (PWA) e adapta o visual: esbuild troca o CSS novo por equivalente antigo e tv.css completa o resto
+html = html.replace(/<link rel="manifest"[^\n]*\n/, '')
+  .replace(/<style>([\s\S]*?)<\/style>/, (_, css) => '<style>' + esbuild.transformSync(
+    css.replace(/env\(safe-area-inset-\w+\)/g, '0px') + fs.readFileSync(path.join(__dirname, 'tv.css'), 'utf8'),
+    { loader: 'css', target: ['chrome53'] }).code + '</style>')
+  .replace('<body>', '<body>\n<script>' + fs.readFileSync(path.join(__dirname, 'compat.js'), 'utf8') + '</script>');
+for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png', 'splash.png']]]) {
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   fs.cpSync(path.join(SRC, 'vendor'), path.join(out, 'vendor'), { recursive: true });
-  fs.cpSync(path.join(SRC, 'assets'), path.join(out, 'assets'), { recursive: true });
+  fs.cpSync(path.join(SRC, 'assets'), path.join(out, 'assets'), { recursive: true, filter: f => !/^(pwa|apple)/.test(path.basename(f)) });
   for (const f of extra) fs.copyFileSync(path.join(__dirname, name, f), path.join(out, f));
   fs.writeFileSync(path.join(out, 'index.html'), html);
   console.log('ok', out);

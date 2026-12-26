@@ -9,7 +9,7 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
 | Fire TV / Fire Stick | `dist/release/connect-tv-1.4.apk` | Amazon Appstore | developer.amazon.com (gratis) |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
-| LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
+| LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.4.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
 | Roku | `dist/connect-tv-roku.zip` (de `tv/roku`) | Roku Channel Store | developer.roku.com (gratis) |
 | Navegador / PWA | `https://tvconnect.com.br/app` | (sem loja) | - |
@@ -35,7 +35,7 @@ A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md
 - Roku: `cd tv/roku && zip -r ../../dist/connect-tv-roku.zip manifest source components images`
   (no Windows: `Compress-Archive -Path tv\roku\manifest,tv\roku\source,tv\roku\components,tv\roku\images -DestinationPath dist\connect-tv-roku.zip`)
 - Smart TVs: `cd tv && npm install && npm run build` (gera `dist/tv/tizen` e `dist/tv/webos`)
-- LG: `npx ares-package ../dist/tv/webos -o ../dist/tv`
+- LG: `npx -p @webos-tools/cli ares-package ../dist/tv/webos -o ../dist/tv` (passo a passo da loja em `docs/lg/LEIA-ME.md`)
 - Samsung: abra `dist/tv/tizen` no Tizen Studio, crie o certificado Samsung (Certificate Manager)
   e use Build Signed Package. O `.wgt` sem assinatura em `dist/tv` serve so para conferencia.
 
@@ -65,8 +65,8 @@ Aplicativo exclusivo para assinantes Connect Telecom.
 
 ## Limites conhecidos
 - Testado em navegador simulando Samsung e LG (teclas do controle, login, video). Nao testado em TV fisica.
-- TVs anteriores a 2022 tem navegador antigo: o JavaScript e convertido no build, mas o visual
-  (CSS) pode precisar de ajustes. Teste num aparelho antigo antes de enviar para a loja.
+- TVs anteriores a 2022 tem navegador antigo: o build converte o JavaScript e o CSS (`tv/tv.css`, `tv/compat.js`).
+  Telas conferidas no Chromium 68, 79 e 87 (webOS 5, 6 e 22). O Chromium 53 (webOS 4, 2018-2019) nao foi testado.
 
 ## Pagina de downloads (tvconnect.com.br/downloads)
 Coloque os pacotes na pasta `download/` do servidor (`/www/wwwroot/tvconnect/download`), pelo
