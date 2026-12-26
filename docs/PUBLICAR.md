@@ -5,9 +5,10 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 | Plataforma | Arquivo | Loja | Conta |
 |---|---|---|---|
-| Android (celular/tablet) | `dist/release/connect-tv-1.5.aab` | Google Play | Play Console (US$ 25, unica vez) |
+| Android (celular/tablet) | `dist/release/connect-tv-1.6.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
-| Fire TV / Fire Stick | `dist/release/connect-tv-1.5.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV / Fire Stick com Fire OS | `dist/release/connect-tv-1.6.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV Stick com Vega OS (HD 2026, 4K 2026, 4K Select) | ainda nao existe (exige pacote `.vpkg`) | Amazon Appstore | a mesma |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
@@ -29,6 +30,14 @@ A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md
   Android TV no Play Console e envie capturas 1920x1080 e o banner 1280x720; a Google faz uma revisao
   extra de qualidade para TV (navegacao so com controle, sem exigir toque).
 - Conta pessoal nova na Play: teste fechado com pelo menos 12 testadores por 14 dias antes de produção.
+
+## Fire TV: requisitos da Amazon
+- Enviar a **1.6 ou mais nova** (pausa com o HDMI desligado, tela acesa enquanto toca, nada toca fora da tela):
+  sao criterios de teste da Amazon.
+- A Amazon troca a nossa assinatura pela dela. Quem instalou o APK direto precisa desinstalar antes de instalar pela loja.
+- No console, marcar so os aparelhos Fire TV (nao os tablets Fire). Login de teste e obrigatorio: sem ele o app e reprovado.
+- Imagens: `docs/amazon/` (icone 1280x720, fundo 1920x1080, icones 512 e 114). Minimo de 3 capturas 1920x1080.
+- No painel /admin, aba Aplicativos, o link de atualizacao do Fire TV deve apontar para a pagina do app na Amazon, nao para o APK.
 
 ## Gerar os pacotes
 - Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease -PminSdk=24` (Play, Android 7+) e `./gradlew assembleRelease` (APK direto, Android 6+)

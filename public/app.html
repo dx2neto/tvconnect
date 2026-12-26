@@ -643,11 +643,21 @@ function togglePlay(){const v=$('v');if(v.paused){toLive();v.play().catch(()=>{}
 let WASON=false;
 document.addEventListener('visibilitychange',()=>{const v=$('v');if(!$('play').classList.contains('on')||SP.st&&SP.st.audio&&!document.body.classList.contains('tv'))return;
   if(document.hidden){WASON=!v.paused;v.pause()}else if(WASON){WASON=false;v.play().catch(()=>{})}});
+/* App de TV (Android TV e Fire TV): avisa o MainActivity quando toca, para a tela nao apagar, e recebe dele o aviso de HDMI.
+   Canal que ainda abria quando o cliente saiu do app nao toca escondido: espera ele voltar. */
+let HDMIWAS=false;
+function tvHdmi(on){const v=$('v');if(!$('play').classList.contains('on')){HDMIWAS=false;return}
+  if(!on){HDMIWAS=HDMIWAS||!v.paused||$('pl').style.display!=='none';v.pause()}else if(HDMIWAS){HDMIWAS=false;toLive();v.play().catch(()=>{})}}
+if(window.ConnectHost){const v=$('v'),host=on=>{try{ConnectHost.playing(on)}catch{}};
+  v.addEventListener('play',()=>{HDMIWAS=false;if(document.hidden){WASON=true;v.pause()}});
+  v.addEventListener('playing',()=>host(true));for(const k of ['pause','ended','emptied'])v.addEventListener(k,()=>host(false))
+  document.addEventListener('visibilitychange',()=>{const h=SP.h;if(h&&SP.st.audio)document.hidden?h.stopLoad():h.startLoad(-1)})}   /* radio na TV: parado, tambem nao baixa */
 /* rede e aba: reconecta ao voltar a internet; pausa o download com a aba escondida (radio continua) */
 addEventListener('offline',()=>{if(SP.h)note('Sem internet. Reconectando…')});
 addEventListener('online',()=>{if(!SP.h)return;note('Reconectando…');SP.h.startLoad(-1);setTimeout(()=>note(''),2500);if($('perr').classList.contains('on'))retryPlay()});
 document.addEventListener('visibilitychange',()=>{const h=SP.h;if(!h||SP.st.audio)return;
-  if(document.hidden)h.stopLoad();else{h.startLoad(-1);const lp=h.liveSyncPosition;if(isFinite(lp)&&SP.v.currentTime<lp-10)SP.v.currentTime=lp}});
+  if(document.hidden)h.stopLoad();else if(!h.levels.length)h.loadSource(h.url);   /* saiu antes de o canal abrir: abre de novo */
+  else{h.startLoad(-1);const lp=h.liveSyncPosition;if(isFinite(lp)&&SP.v.currentTime<lp-10)SP.v.currentTime=lp}});
 /* ---- modo so-video: sem mexer (mouse, toque ou controle) por alguns segundos, cards e botoes somem ---- */
 const IDLE_MS=4000;
 const ovHidden=()=>$('pov').classList.contains('hide');
