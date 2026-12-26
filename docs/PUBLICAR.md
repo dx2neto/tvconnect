@@ -5,9 +5,9 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 | Plataforma | Arquivo | Loja | Conta |
 |---|---|---|---|
-| Android (celular/tablet) | `dist/release/connect-tv-1.2.aab` | Google Play | Play Console (US$ 25, unica vez) |
+| Android (celular/tablet) | `dist/release/connect-tv-1.3.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
-| Fire TV / Fire Stick | `dist/release/connect-tv-1.2.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV / Fire Stick | `dist/release/connect-tv-1.3.apk` | Amazon Appstore | developer.amazon.com (gratis) |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
