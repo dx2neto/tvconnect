@@ -40,7 +40,7 @@ A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md
   e use Build Signed Package. O `.wgt` sem assinatura em `dist/tv` serve so para conferencia.
 
 ## Todas as lojas pedem
-- Politica de privacidade: `https://tvconnect.com.br/privacidade` (troque o e-mail de contato no arquivo).
+- Politica de privacidade: `https://tvconnect.com.br/privacidade` (contato: contato@telecomconnect.com.br).
 - Login de teste para o revisor (um usuario Connect TV valido).
 - Icone, capturas de tela (celular 1080x1920; TV 1920x1080) e descricao.
 - Declaracao de que voce tem os direitos de distribuir os canais.
