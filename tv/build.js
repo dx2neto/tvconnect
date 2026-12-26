@@ -8,12 +8,17 @@ let html = fs.readFileSync(path.join(SRC, 'app.html'), 'utf8');
 // TVs antigas tem navegador antigo: converte o JavaScript do app para um alvo compativel
 html = html.replace(/<script>([\s\S]*?)<\/script>/, (_, js) =>
   `<script>window.CONNECT_TELEMETRY=${JSON.stringify(SERVER)};</script>\n<script>${esbuild.transformSync(js, { target: ['chrome53'], minify: false }).code.replace(/<\/script/g, '<\\/script')}</script>`);
-for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png']]]) {
+for (const [name, extra] of [['tizen', ['config.xml', 'icon.png', 'samsung.js']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png']]]) {
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   fs.cpSync(path.join(SRC, 'vendor'), path.join(out, 'vendor'), { recursive: true });
   fs.cpSync(path.join(SRC, 'assets'), path.join(out, 'assets'), { recursive: true });
   for (const f of extra) fs.copyFileSync(path.join(__dirname, name, f), path.join(out, f));
-  fs.writeFileSync(path.join(out, 'index.html'), html);
+  // Samsung: API da TV ($WEBAPIS e resolvido pela propria TV) e os ajustes exigidos pela loja
+  const page = name !== 'tizen' ? html : html
+    .replace('<script src="vendor/hls.min.js">', () => '<script src="$WEBAPIS/webapis/webapis.js"></script>\n<script src="vendor/hls.min.js">')
+    .replace('</body>', () => '<script src="samsung.js"></script>\n</body>');
+  if (name === 'tizen' && !/webapis\.js[\s\S]*samsung\.js/.test(page)) throw new Error('app.html mudou: scripts da Samsung nao entraram');
+  fs.writeFileSync(path.join(out, 'index.html'), page);
   console.log('ok', out);
 }
