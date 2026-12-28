@@ -1,0 +1,71 @@
+
+/* ====== SO NOS PACOTES DE SMART TV (LG e Samsung): tv/build.js junta este arquivo ao CSS do app ====== */
+::-webkit-scrollbar{display:none}
+/* cabecalho fixo cobriria o canal selecionado ao rolar com o controle */
+body.tv .top{position:static}
+/* botao como grid so existe a partir do Chromium 83 */
+.ico{display:flex;align-items:center;justify-content:center}
+
+/* As TVs usam 1920x1080 pontos: letras e botoes no tamanho de sofa (LG recomenda letra >= 20px e botao >= 75px) */
+body.tv #login .lbox{width:760px}
+body.tv .lbox .brandlogo{height:150px}
+body.tv .lbox h2{font-size:46px}
+body.tv .lbox p,body.tv .keep,body.tv .err{font-size:26px}
+body.tv .lbox .foot{font-size:22px}
+body.tv .inp{height:88px}
+body.tv .inp input{font-size:28px}
+body.tv .inp svg{width:32px;height:32px}
+body.tv .keep input{width:32px;height:32px}
+body.tv .btn{height:80px;font-size:26px}
+body.tv .hero .btn{height:80px;font-size:26px}
+body.tv .hero small{font-size:24px}
+body.tv .hero .badge,body.tv .ptop .live,body.tv .qb{font-size:20px}
+body.tv .top .ico,body.tv .ptop .ico,body.tv .shead .ico{width:76px;height:76px}
+body.tv .ico svg{width:34px;height:34px}
+body.tv .chip{font-size:24px;padding:16px 28px}
+body.tv .card .n{font-size:20px}
+body.tv .card .no{font-size:20px}
+body.tv .why,body.tv .cap,body.tv .pbot .lab,body.tv .ptop small,body.tv .sheet small,body.tv .opt small,body.tv .qnote,body.tv .qpanel h5{font-size:20px}
+body.tv .qstats{font-size:20px}
+body.tv .notice{font-size:24px}body.tv .notice button{font-size:40px;min-width:76px;height:76px}
+body.tv .shead .inp{height:84px}
+body.tv .shint{font-size:24px}
+body.tv .sheet{width:720px;padding:40px}
+body.tv .qpanel{width:560px;top:110px}
+body.tv .pnote{top:120px;font-size:24px}
+body.tv .art img{width:360px;height:360px}
+body.tv .art small{font-size:22px;bottom:24%}
+body.tv .gate>div{width:760px}body.tv .gate .brandlogo{height:120px}
+body.tv .hero{min-height:400px}
+
+/* Todo item selecionavel mostra selecao, com as setas ou com o cursor do Magic Remote */
+body.tv .ico:focus,body.tv .ico:hover,body.tv .chip:hover,body.tv .btn:hover,body.tv .opt:hover,body.tv .keep:hover,body.tv .notice button:focus,body.tv .notice button:hover{outline:0;box-shadow:0 0 0 5px var(--accent)}
+body.tv .keep:hover,body.tv .notice button{border-radius:8px}
+body.tv .btn:focus,body.tv .chip:focus,body.tv .opt:focus,body.tv .keep:focus{box-shadow:0 0 0 5px var(--accent)}
+body.tv .btn.main:focus,body.tv .btn.main:hover,body.tv .hero .btn:focus,body.tv .hero .btn:hover{box-shadow:0 0 0 5px #02257C,0 0 0 10px #fff}
+body.tv .nav button:hover{background:var(--accent);color:#021033}
+
+/* Sem "aspect-ratio" (antes do Chromium 88): quadrado do logo feito com padding */
+@supports not (aspect-ratio:1){
+  .card .lg{position:relative;height:0;padding-bottom:100%}
+  .card .lg img{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto}
+}
+/* Sem grid (webOS 4, Chromium 53): as mesmas telas com flex */
+@supports not (display:grid){
+  .hero .hlogo,.ploading,.perr.on,.gate.on,#play.audioonly .art{display:flex;align-items:center;justify-content:center}
+  .gridc{display:flex;flex-wrap:wrap;margin:0 -6px}
+  .gridc .card{width:210px;margin:0 6px 12px}
+}
+/* Sem "gap" em flex (antes do Chromium 84) */
+.nogap .lbox>*+*,.nogap .sheet>*+*,.nogap .gate>div>*+*{margin-top:14px}
+.nogap .lbox .brandlogo{margin-bottom:0}
+.nogap .inp>*+*{margin-left:14px}
+.nogap .btn>*+*,.nogap .keep>*+*{margin-left:10px}
+.nogap .keep input{margin-right:12px}
+.nogap .top>*+*,.nogap .ptop>*+*,.nogap .shead>*+*,.nogap .sheet .who>*+*,.nogap .notice>*+*{margin-left:14px}
+.nogap .chips>*+*{margin-left:12px}
+.nogap .rail>*+*{margin-left:14px}
+.nogap .nav>*+*{margin-top:26px}
+.nogap .hero .badge i{margin-right:8px}
+.nogap .qpanel>*+*,.nogap #qopts>*+*{margin-top:8px}
+.nogap .opt>*+*{margin-top:2px}
