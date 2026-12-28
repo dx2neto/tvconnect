@@ -12,8 +12,8 @@ android {
         // a Protecao Automatica da Play exige API 24; o APK direto segue aceitando Android 6 (API 23)
         minSdkVersion((project.findProperty('minSdk') ?: rootProject.ext.minSdkVersion) as Integer)
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "1.7"
+        versionCode 9
+        versionName "1.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
