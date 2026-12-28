@@ -9,7 +9,7 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
 | Fire TV / Fire Stick | `dist/release/connect-tv-1.5.apk` | Amazon Appstore | developer.amazon.com (gratis) |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
-| LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.5.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
+| LG (webOS) | `dist/tv/webos` (TVs 4K) e `dist/tv/webos-720` (Full HD), um `.ipk` de cada | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
 | Roku | `dist/connect-tv-roku.zip` (de `tv/roku`) | Roku Channel Store | developer.roku.com (gratis) |
 | Navegador / PWA | `https://tvconnect.com.br/app` | (sem loja) | - |

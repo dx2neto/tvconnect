@@ -8,8 +8,8 @@ e o passo a passo da Brightcove (tamanhos das imagens). Conferido em 26/12/2026.
 | Campo | O que enviar |
 |---|---|
 | App ID | `br.com.telecomconnect.tv` (nao pode mudar depois) |
-| Plataforma | webOS TV 5.0 (2020) ou mais nova; resolucao 1920x1080 |
-| File | `br.com.telecomconnect.tv_1.5.0_all.ipk` |
+| Plataforma | webOS TV 5.0 (2020) ou mais nova; dois pacotes: 1920x1080 (so TVs 4K) e 1280x720 (TVs Full HD) |
+| File | `br.com.telecomconnect.tv_1.5.0_all.ipk` e o `.ipk` feito de `dist/tv/webos-720`; salvar um arquivo antes de enviar o outro |
 | App Icon (400x400) | `icone-400.png` |
 | App Tile Color | `#02257C` |
 | Primary Screenshot (1280x720) | tela inicial com canais: **falta**, precisa do login de teste |
