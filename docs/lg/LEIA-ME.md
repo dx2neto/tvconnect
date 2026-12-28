@@ -12,8 +12,8 @@ e o passo a passo da Brightcove (tamanhos das imagens). Conferido em 26/12/2026.
 | File | `br.com.telecomconnect.tv_1.5.0_all.ipk` e o `.ipk` feito de `dist/tv/webos-720`; salvar um arquivo antes de enviar o outro |
 | App Icon (400x400) | `icone-400.png` |
 | App Tile Color | `#02257C` |
-| Primary Screenshot (1280x720) | tela inicial com canais: **falta**, precisa do login de teste |
-| Secondary Screenshots (2 a 5) | `captura-1-login-1280x720.png` + player e lista de canais: **faltam** |
+| Primary Screenshot (1280x720) | `captura-2-inicio-1280x720.png` |
+| Secondary Screenshots (2 a 5) | `captura-3-player-1280x720.png`, `captura-1-login-1280x720.png` |
 | Launcher Background (1920x1080) | `fundo-launcher-1920x1080.png` |
 | Splash Screen (1920x1080) | `tv/webos/splash.png` |
 | Self-check list | `checklist-lg-rascunho.xlsx` (veja abaixo) |
