@@ -177,6 +177,14 @@ body.tv .sheet{border-radius:22px}
 #numbox.on{display:block}#numbox small{display:block;font-size:.34em;color:var(--accent);margin-top:2px;font-weight:700}
 .keep{outline:0}.keep:focus-within{color:var(--txt)}.keep:focus{color:var(--txt);border-radius:8px;box-shadow:0 0 0 3px var(--accent)}
 
+/* TV: processador fraco. Sem desfoque nem animacao de fundo, e so o tamanho do card anima */
+body.tv .sheetbg,body.tv .pnote,body.tv .qpanel,body.tv #numbox{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.tv .signal,body.tv .art img{animation:none}
+body.tv .card{transition:transform .12s;scroll-margin:28px}
+body.tv .card:focus,body.tv .card:hover{box-shadow:0 0 0 4px var(--accent)}
+.boot{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+.boot.on{display:flex}.boot .brandlogo{height:92px;margin-bottom:34px}
+
 /* ====== TAMANHOS DE TELA (celular, tablet, notebook, TV, 2K/4K) ====== */
 .hero h3,.hero small{max-width:calc(100% - 110px)}
 body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
@@ -220,6 +228,7 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   </form>
 </section>
 
+<div class="boot" id="boot"><img class="brandlogo" src="assets/logo.png" alt="Connect"><div class="spin"></div></div>
 <!-- ========== HOME ========== -->
 <section class="screen" id="home">
   <div class="top">
@@ -325,11 +334,29 @@ async function loadChannels(){
   if(r.status===401){S.clear();throw new Error('no-session')}
   if(!r.ok)throw new Error('Não foi possível carregar os canais ('+r.status+').');
   const a=await r.json();
-  CHALL=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
+  const novo=a.filter(c=>(!c.status||c.status==='on')&&c.hls).map(c=>({uid:c.uid,name:c.name,number:c.number,hls:c.hls,rating:c.rating||0,
     logo:c.logo?(c.logo.startsWith('http')?c.logo:UP+c.logo):'',group:(c.categories_names&&c.categories_names[0]&&c.categories_names[0].name)||'Connect TV'}))
    .filter(c=>c.group!=='Adultos'&&c.rating<18);   /* conteudo adulto fora do app (politica das lojas) */
-  applyHidden();
+  const mudou=JSON.stringify(novo)!==JSON.stringify(CHALL);if(!mudou)return false;
+  CHALL=novo;applyHidden();
+  try{localStorage.setItem(CK,JSON.stringify({u:S.get().user,t:Date.now(),l:novo}))}catch{}
+  return true;
 }
+/* abre na hora com a ultima lista de canais deste assinante; a atual chega em segundo plano */
+const CK='connect.channels';
+function cachedChannels(){const su=S.get();let c;try{c=JSON.parse(localStorage.getItem(CK))}catch{}
+  if(!su||!c||c.u!==su.user||!Array.isArray(c.l)||!c.l.length||Date.now()-c.t>7*864e5||!su.pass&&su.exp<=nowS()+120)return false;
+  ME.load(su.user);CHALL=c.l;applyHidden();return CH.length>0}
+async function refreshChannels(){
+  try{if(!await loadChannels())return}catch(e){if(e.message==='no-session')logout();return}   /* sem rede: segue com a lista guardada */
+  if($('home').classList.contains('on'))keepFocus(buildHome);else if(CUR&&!byUid(CUR.uid))go('home')}
+/* refaz a tela sem perder o canal selecionado no controle */
+const boxOf=el=>{const b=el&&el.closest&&el.closest('#r2,#rails,#hero,#chips');return b?b.id:''};
+const cardIn=(box,u)=>{if(box==='r2'&&REST)REST();return[...document.querySelectorAll('#'+box+' .card')].find(x=>x.dataset.u===u)};
+function keepFocus(f){const a=document.activeElement,box=boxOf(a),u=a&&a.dataset&&a.dataset.u,c=a&&a.dataset&&a.dataset.c;f();
+  if(!box||document.body.contains(a))return;
+  const n=u?cardIn(box,u):c?[...document.querySelectorAll('.chip')].find(x=>x.dataset.c===c):document.querySelector('#hero .btn');
+  if(n)n.focus({preventScroll:true});else if(document.body.classList.contains('tv'))goTop()}
 async function doLogin(e){
   e.preventDefault();
   const u=$('lu').value.trim(),p=$('lp').value,er=$('lerr'),b=$('lbtn');er.textContent='';
@@ -340,7 +367,7 @@ async function doLogin(e){
   finally{b.disabled=false;$('lbtx').textContent='Entrar';
     if($('login').classList.contains('on')&&document.body.classList.contains('tv'))b.focus()}   /* desativar o botao tira o foco: sem isto o controle fica perdido apos senha errada */
 }
-function logout(){ME.d&&ME.save();ME.d=null;S.clear();CH=[];CHALL=[];stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
+function logout(){ME.d&&ME.save();ME.d=null;S.clear();localStorage.removeItem(CK);CH=[];CHALL=[];RET=null;stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
 function openAccount(){const s=S.get();if(!s)return;$('pr1').checked=ME.pref('autoResume',document.body.classList.contains('tv'));$('pr2').checked=ME.pref('preload',true);$('suser').textContent=s.user;$('sav').textContent=s.user[0].toUpperCase();$('sheet').classList.add('on');const b=document.querySelector('#sheet .btn');b&&b.focus()}
 function closeAccount(){$('sheet').classList.remove('on')}
 
@@ -370,11 +397,23 @@ function forYou(){
     const sc=(near+Math.log1p(x.t)*2)*(.6+.4*wk)*rec+(fav?30:0);
     out.push({c,sc,why:near>=60?'você costuma ver por volta das '+H+'h':fav?'um dos seus favoritos':'você assiste com frequência'})}
   return out.sort((a,b)=>b.sc-a.sc).slice(0,10)}
-const card=(c,why)=>`<div class="card" tabindex="0" data-u="${c.uid}"><span class="no">${c.number||''}</span>${ME.isFav(c.uid)?'<span class="fv">♥</span>':''}<div class="lg">${c.logo?`<img src="${c.logo}" loading="lazy" onerror="this.remove()">`:''}</div><div class="n">${c.name}</div>${why?`<div class="why">${why}</div>`:''}</div>`;
+/* logos so quando chegam perto da tela; TVs antigas nao conhecem loading="lazy" */
+const LAZY='loading' in HTMLImageElement.prototype||!window.IntersectionObserver;
+const IO=LAZY?null:new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;const i=x.target;IO.unobserve(i);i.src=i.dataset.src;i.removeAttribute('data-src')}),{rootMargin:'400px'});
+const lazy=el=>{if(IO)el.querySelectorAll('img[data-src]').forEach(i=>IO.observe(i))};
+/* so mexe na pagina se o conteudo mudou */
+function paint(el,html){if(el.__h===html)return false;el.__h=html;el.innerHTML=html;lazy(el);return true}
+const card=(c,why)=>`<div class="card" tabindex="0" data-u="${c.uid}"><span class="no">${c.number||''}</span>${ME.isFav(c.uid)?'<span class="fv">♥</span>':''}<div class="lg">${c.logo?`<img ${LAZY?'src':'data-src'}="${c.logo}" loading="lazy" decoding="async" onerror="this.remove()">`:''}</div><div class="n">${c.name}</div>${why?`<div class="why">${why}</div>`:''}</div>`;
+let GRID=0,REST=null;   /* REST: poe na grade tudo o que ainda falta */
 function renderGrid(){
   const sc=c=>(ME.isFav(c.uid)?1e6:0)+((ME.d.use[c.uid]||{}).t||0);
   const l=CH.filter(c=>FILTER==='Todos'||c.group===FILTER).sort((a,b)=>sc(b)-sc(a)||a.number-b.number);
-  $('r2').innerHTML=l.map(c=>card(c)).join('');
+  /* as primeiras linhas saem ja; o resto entra aos poucos, sem travar a tela */
+  const h=l.map(c=>card(c)),el=$('r2'),key=h.join('');
+  if(el.__h!==key){el.__h=key;const id=++GRID;let i=30;REST=null;el.innerHTML=h.slice(0,i).join('');lazy(el);
+    const add=n=>{if(id!==GRID)return;const f=document.createElement('div');f.innerHTML=h.slice(i,i+=n).join('');lazy(f);while(f.firstChild)el.appendChild(f.firstChild);if(i>=h.length)REST=null};
+    const more=()=>{if(id!==GRID||i>=h.length)return;add(30);setTimeout(more,16)};
+    if(i<h.length){REST=()=>add(h.length);setTimeout(more,60)}}
   $('gcap').textContent=Object.keys(ME.d.use).length?'· seus canais primeiro':''}
 const rail=(t,l,why)=>l.length?`<div class="sec"><h4>${t}</h4><div class="rail">${l.map(c=>card(c,why&&why[c.uid])).join('')}</div></div>`:'';
 /* ---- Controle remoto pelo painel ADM: versao minima, manutencao, canais ocultos e suporte ----
@@ -409,12 +448,12 @@ function closeNotice(){localStorage.setItem('cn_notice',String(NID));$('notice')
 function buildHome(){loadNotice();
   const s=S.get();$('av').textContent=(s&&s.user?s.user[0]:'C').toUpperCase();
   const last=ME.d.last&&byUid(ME.d.last),f=last||CH.find(c=>/globo/i.test(c.name))||CH[0];if(!f)return;
-  $('hero').innerHTML=`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>${last?'CONTINUAR ASSISTINDO':'AO VIVO'}</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ ${last?'Continuar':'Assistir agora'}</button>`;
+  paint($('hero'),`<div class="hlogo"><img src="${f.logo}"></div><div class="badge"><i></i>${last?'CONTINUAR ASSISTINDO':'AO VIVO'}</div><h3>${f.name}</h3><small>Canal ${f.number} · ${f.group}</small><button class="btn" tabindex="0" onclick="play('${f.uid}')">▶ ${last?'Continuar':'Assistir agora'}</button>`);
   const cats=['Todos',...new Set(CH.map(c=>c.group))];if(!cats.includes(FILTER))FILTER='Todos';
-  $('chips').innerHTML=cats.map(c=>`<button class="chip${c===FILTER?' on':''}" tabindex="0" data-c="${c}">${c}</button>`).join('');
+  paint($('chips'),cats.map(c=>`<button class="chip${c===FILTER?' on':''}" tabindex="0" data-c="${c}">${c}</button>`).join(''));
   const favs=ME.d.favs.map(byUid).filter(Boolean),rec=ME.d.recent.map(byUid).filter(Boolean);
   const fy=forYou(),why={};fy.forEach(x=>why[x.c.uid]=x.why);
-  $('rails').innerHTML=rail('Favoritos',favs)+rail('Assistidos recentemente',rec)+(fy.length>=3?rail('Para você agora',fy.map(x=>x.c),why):rail('Em destaque',CH.slice(0,14)));
+  paint($('rails'),rail('Favoritos',favs)+rail('Assistidos recentemente',rec)+(fy.length>=3?rail('Para você agora',fy.map(x=>x.c),why):rail('Em destaque',CH.slice(0,14))));
   renderGrid()}
 function favCur(){if(!CUR)return;const on=ME.toggleFav(CUR.uid);$('fbtn').classList.toggle('on',on);note(on?'Adicionado aos favoritos':'Removido dos favoritos');setTimeout(()=>note(''),1400)}
 function clearMine(){if(confirm('Apagar favoritos, recentes e o que o app aprendeu sobre o que você assiste?')){ME.clear();buildHome();closeAccount()}}
@@ -459,6 +498,8 @@ addEventListener('keydown',e=>{if(!/^[0-9]$/.test(e.key))return;
   numBuf=(numBuf+e.key).slice(0,4);showNum();clearTimeout(numT);numT=setTimeout(commitNum,1500)});
 
 /* ---------- zapping instantaneo: aquece o proximo canal (sem tocar) ---------- */
+let DIR=1,SEEN=Date.now();   /* sentido da ultima troca; ultimo uso (parado no inicio, para de baixar) */
+['keydown','pointerdown','pointermove'].forEach(k=>addEventListener(k,()=>{SEEN=Date.now()},{capture:true,passive:true}));
 const WARM={h:null,u:null,t:0,ready:false,pend:null,pu:null,
   gate(){const c=navigator.connection||{};return ME.d&&ME.pref('preload',true)&&!document.hidden&&navigator.onLine&&!/(^|-)(2g|3g)$/.test(c.effectiveType||'')&&!c.saveData&&c.type!=='cellular'&&window.Hls&&Hls.isSupported()},
   kill(h){if(h){try{h.destroy()}catch{}}},
@@ -476,8 +517,10 @@ const WARM={h:null,u:null,t:0,ready:false,pend:null,pu:null,
     this.pend=h;this.pu=c.uid},
   next(){if(!CUR||!this.gate())return this.clear();const x=SP.stats();
     if(!x||x.stalls||x.buf<10||x.bw<15e6)return this.clear();      /* so aquece com a rede folgada e o canal atual estavel */
-    const i=CH.findIndex(c=>c.uid===CUR.uid);this.warm(CH[(i+1)%CH.length])},
-  home(){const l=ME.d&&ME.d.last&&byUid(ME.d.last);if(l&&this.gate())this.warm(l);else this.clear()},
+    const i=CH.findIndex(c=>c.uid===CUR.uid);this.warm(this.sel('#zap')||CH[(i+DIR+CH.length)%CH.length])},
+  /* canal parado sob a selecao do controle: e o mais provavel de ser aberto */
+  sel(box){const a=document.activeElement,c=a&&a.dataset&&a.dataset.u&&a.closest(box)&&byUid(a.dataset.u);return c&&c!==CUR?c:null},
+  home(){const l=this.sel('#home')||ME.d&&ME.d.last&&byUid(ME.d.last);if(l&&this.gate()&&Date.now()-SEEN<60000)this.warm(l);else this.clear()},
   take(u){if(this.h&&this.ready&&this.u===u&&Date.now()-this.t<18000){const h=this.h;this.h=null;this.u=null;this.ready=false;this.kill(this.pend);this.pend=null;this.pu=null;return h}return null}
 };
 setInterval(()=>{if(!S.get()||!CH.length||document.hidden)return;
@@ -487,12 +530,16 @@ let resumed=false;
 function autoResumeOnce(){if(resumed)return;resumed=true;
   if(ME.pref('autoResume',document.body.classList.contains('tv'))&&ME.d.last&&byUid(ME.d.last)&&!q.get('noresume'))play(ME.d.last)}
 document.body.addEventListener('click',e=>{
-  const c=e.target.closest('.card');if(c&&c.dataset.u)return play(c.dataset.u);
-  const h=e.target.closest('.chip');if(h){FILTER=h.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===h));renderGrid()}
+  const c=e.target.closest('.card');if(c&&c.dataset.u)return openCard(c);
+  const h=e.target.closest('.chip');if(h){FILTER=h.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===h));$('chips').__h='';renderGrid()}
 });
 /* menu: Inicio volta ao topo; Canais desce ate a lista completa */
 function goTop(){scrollTo(0,0);const b=document.querySelector('#hero .btn');b&&b.focus({preventScroll:true})}
 function goAll(){const g=$('r2'),c=g.querySelector('.card');g.parentNode.scrollIntoView(true);c&&c.focus({preventScroll:true})}
+/* ao voltar do canal, o controle continua no card de onde saiu */
+let RET=null;
+function openCard(c){const b=boxOf(c);if(b)RET={b,u:c.dataset.u};play(c.dataset.u)}
+function goReturn(){const r=RET;RET=null;const c=r&&cardIn(r.b,r.u);if(!c)return goTop();c.focus({preventScroll:true});c.scrollIntoView({block:'center',inline:'center'})}
 function go(r){if(location.hash==='#/'+r)route();else location.hash='#/'+r}
 /* na TV o controle precisa de um campo ja focado para comecar */
 function showLogin(){$('login').classList.add('on');if(document.body.classList.contains('tv'))$('lu').focus()}
@@ -501,9 +548,10 @@ async function route(){
   const h=location.hash.replace('#/','')||'login';
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
   if(!S.get()){stop();showLogin();return}
-  if(!CH.length){try{await loadChannels();buildHome()}catch(e){if(e.message==='no-session'){stop();showLogin();return}showLogin();$('lerr').textContent=e.message;return}}
+  if(!CH.length&&cachedChannels())refreshChannels();
+  if(!CH.length){$('boot').classList.add('on');try{await loadChannels()}catch(e){if(e.message==='no-session'){stop();showLogin();return}showLogin();$('lerr').textContent=e.message;return}finally{$('boot').classList.remove('on')}}
   if(h.startsWith('play/')){$('play').classList.add('on');startPlay(h.split('/')[1])}
-  else{stop();$('home').classList.add('on');if(CH.length){buildHome();if(document.body.classList.contains('tv'))goTop();autoResumeOnce()}}
+  else{stop();$('home').classList.add('on');if(CH.length){buildHome();if(document.body.classList.contains('tv'))goReturn();autoResumeOnce()}}
 }
 addEventListener('hashchange',route);
 function play(u){tried=false;closeSearch();go('play/'+u)}
@@ -529,12 +577,13 @@ const TM={
     if(keep){b.stalls=s.stalls;b.stallMs=s.stallMs;b.sw=s.switches;b.play=s.play}else s.sent=1}
 };
 const SP={
-  h:null,v:null,u:null,st:null,on:null,tick:null,wt:null,
+  bw:0,h:null,v:null,u:null,st:null,on:null,tick:null,wt:null,
   reset(){this.st={watch:0,t0:Date.now(),stalls:0,stallMs:0,waitAt:0,lastStall:0,recent:[],netRetry:0,mediaRetry:0,switches:0,ttff:null,sync:3,audio:false,play:0,sent:0}},
   net(){const c=navigator.connection||{};return{slow:/(^|-)(2g|3g)$/.test(c.effectiveType||'')||!!c.saveData,tv:document.body.classList.contains('tv')}},
   cfg(){const n=this.net();return{
     enableWorker:true,lowLatencyMode:false,startLevel:-1,
-    abrEwmaDefaultEstimate:n.slow?7e5:5e6,          /* rede boa: ja comeca em HD; rede ruim: comeca leve */
+    testBandwidth:!this.bw,                          /* velocidade ja conhecida: nao gasta um trecho so para medir */
+    abrEwmaDefaultEstimate:n.slow?7e5:this.bw?Math.max(7e5,Math.min(this.bw*.8,2e7)):5e6,          /* rede boa: ja comeca em HD; rede ruim: comeca leve */
     abrBandWidthFactor:.85,abrBandWidthUpFactor:.65, /* sobe de qualidade com cautela */
     capLevelToPlayerSize:!n.tv,                      /* nao gasta banda acima do tamanho da tela */
     startFragPrefetch:true,
@@ -570,7 +619,7 @@ const SP={
     if(ME.d)ME.save();
     clearInterval(this.tick);clearTimeout(this.wt);
     if(this.v&&this.on)for(const k in this.on)this.v.removeEventListener(k,this.on[k]);
-    if(this.h){this.h.destroy();this.h=null}
+    if(this.h){if(this.st&&this.st.ttff!=null&&this.st.play>5&&this.h.bandwidthEstimate)this.bw=this.h.bandwidthEstimate;this.h.destroy();this.h=null}
     this.on=null;note('');$('play').classList.remove('audioonly');
   },
   audioOnly(){const h=this.h,a=h.levels.length>0&&h.levels.every(l=>!l.height&&!l.videoCodec);this.st.audio=a;
@@ -631,8 +680,9 @@ async function startPlay(u){
   const c=CH.find(x=>x.uid===u);if(!c){go('home');return}CUR=c;
   $('pt').textContent=c.name;$('ps').textContent='Canal '+c.number+' · '+c.group;$('qb').textContent='';
   $('pl').style.display='grid';$('perr').classList.remove('on');note('');closeQ();$('fbtn').classList.toggle('on',ME.isFav(u));
-  $('zap').innerHTML=CH.map(x=>card(x).replace('class="card"','class="card'+(x.uid===u?' cur':'')+'"')).join('');
-  const el=$('zap').querySelector('.cur');if(el)el.scrollIntoView({inline:'center',block:'nearest'});
+  /* a lista de troca e montada uma vez; depois so muda a marca do canal atual */
+  paint($('zap'),CH.map(x=>card(x)).join(''));
+  const old=$('zap').querySelector('.cur'),el=cardIn('zap',u);if(old&&old!==el)old.classList.remove('cur');if(el)el.classList.add('cur');if(el)el.scrollIntoView({inline:'center',block:'nearest'});
   let t;try{t=await token(forceTok)}catch(e){if(e.message==='no-session'){logout();return}SP.fail();return}finally{forceTok=false}
   const warm=tried?null:WARM.take(u);
   const src=UP+c.hls+(c.hls.includes('?')?'&':'?')+'t='+encodeURIComponent(t);
@@ -690,10 +740,10 @@ addEventListener('keydown',e=>{
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   items.forEach(n=>{if(n===a)return;const b=n.getBoundingClientRect(),x=b.left+b.width/2-cx,y=b.top+b.height/2-cy;
     if(dx&&Math.sign(x)!==dx||dy&&Math.sign(y)!==dy)return;const s=(dx?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3);if(s<bs){bs=s;best=n}});
-  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
+  if(best){const tv=document.body.classList.contains('tv');best.focus({preventScroll:tv});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:tv?'auto':'smooth'});e.preventDefault()}
 });
-addEventListener('keydown',e=>{if(e.key==='Enter'){if(numBuf){commitNum();return}const a=document.activeElement;if(a&&a.classList.contains('card')){if(CUR&&a.dataset.u===CUR.uid&&$('play').classList.contains('on')&&$('zap').contains(a)&&!$('perr').classList.contains('on'))togglePlay();else play(a.dataset.u)}else if(a&&a.classList.contains('chip')||a&&a.classList.contains('keep')){a.click();a.focus()}}});
-function zap(d){const i=CH.findIndex(c=>c.uid===CUR.uid);play(CH[(i+d+CH.length)%CH.length].uid)}
+addEventListener('keydown',e=>{if(e.key==='Enter'){if(numBuf){commitNum();return}const a=document.activeElement;if(a&&a.classList.contains('card')){if(CUR&&a.dataset.u===CUR.uid&&$('play').classList.contains('on')&&$('zap').contains(a)&&!$('perr').classList.contains('on'))togglePlay();else openCard(a)}else if(a&&a.classList.contains('chip')||a&&a.classList.contains('keep')){a.click();a.focus()}}});
+function zap(d){DIR=d;const i=CH.findIndex(c=>c.uid===CUR.uid);play(CH[(i+d+CH.length)%CH.length].uid)}
 route();loadConfig();
 </script>
 </body>
