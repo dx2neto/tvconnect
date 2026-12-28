@@ -341,6 +341,9 @@ http.createServer(async (rq, rs) => {
     if (u.pathname === '/' || u.pathname === '/index.html') {
       return serveFile(rq, rs, path.join(PUB, 'site.html'), HTML_CACHE);
     }
+    if (u.pathname === '/termos') {
+      return serveFile(rq, rs, path.join(PUB, 'termos.html'), HTML_CACHE);
+    }
     if (u.pathname === '/privacidade') {
       return serveFile(rq, rs, path.join(PUB, 'privacidade.html'), HTML_CACHE);
     }
