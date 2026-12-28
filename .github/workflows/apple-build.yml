@@ -1,0 +1,45 @@
+# Compila os apps da Apple (iPhone/iPad e Apple TV) sem assinatura, so para conferir que o
+# codigo compila. Roda em PR que mexe nesses apps, ou na mao (Actions > Run workflow).
+name: Apple build
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tv/appletv/**"
+      - "mobile/ios/**"
+      - "public/app.html"
+      - ".github/workflows/apple-build.yml"
+jobs:
+  appletv:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar Apple TV (simulador)
+        working-directory: tv/appletv
+        run: |
+          xcodebuild -project ConnectTV.xcodeproj -scheme ConnectTV \
+            -destination "generic/platform=tvOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar web e CocoaPods
+        working-directory: mobile
+        run: |
+          npm ci
+          npm run build:web
+          npx cap sync ios
+      - name: Compilar iPhone/iPad (simulador)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}
