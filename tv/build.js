@@ -14,13 +14,18 @@ html = html.replace(/<link rel="manifest"[^\n]*\n/, '')
     css.replace(/env\(safe-area-inset-\w+\)/g, '0px') + fs.readFileSync(path.join(__dirname, 'tv.css'), 'utf8'),
     { loader: 'css', target: ['chrome53'] }).code + '</style>')
   .replace('<body>', '<body>\n<script>' + fs.readFileSync(path.join(__dirname, 'compat.js'), 'utf8') + '</script>');
-for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png', 'splash.png']]]) {
+for (const [name, extra] of [['tizen', ['config.xml', 'icon.png', 'samsung.js']], ['webos', ['appinfo.json', 'icon.png', 'largeIcon.png', 'splash.png']]]) {
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   fs.cpSync(path.join(SRC, 'vendor'), path.join(out, 'vendor'), { recursive: true });
   fs.cpSync(path.join(SRC, 'assets'), path.join(out, 'assets'), { recursive: true, filter: f => !/^(pwa|apple)/.test(path.basename(f)) });
   for (const f of extra) fs.copyFileSync(path.join(__dirname, name, f), path.join(out, f));
-  fs.writeFileSync(path.join(out, 'index.html'), html);
+  // Samsung: API da TV ($WEBAPIS e resolvido pela propria TV) e os ajustes exigidos pela loja
+  const page = name !== 'tizen' ? html : html
+    .replace('<script src="vendor/hls.min.js">', () => '<script src="$WEBAPIS/webapis/webapis.js"></script>\n<script src="vendor/hls.min.js">')
+    .replace('</body>', () => '<script src="samsung.js"></script>\n</body>');
+  if (name === 'tizen' && !/webapis\.js[\s\S]*samsung\.js/.test(page)) throw new Error('app.html mudou: scripts da Samsung nao entraram');
+  fs.writeFileSync(path.join(out, 'index.html'), page);
   console.log('ok', out);
 }
 // LG: TVs Full HD usam pacote proprio, de 1280x720 (o de 1920x1080 so vai para as TVs 4K). Mesmo app, reduzido na mesma proporcao
