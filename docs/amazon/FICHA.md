@@ -36,7 +36,7 @@ OK ou Play/Pause pausa e retoma. O conteúdo é ao vivo: avançar e retroceder n
 
 ## Imagens
 - Ícone Fire TV: `icone-tv-1280x720.png` · Fundo: `fundo-1920x1080.png` · Ícones: `icone-512.png`, `icone-114.png`
-- Capturas 1920x1080 (mínimo 3): login pronta em `docs/google-play/captura-tv-login.jpg`; faltam lista de canais e player, com login real.
+- Capturas 1920x1080 (mínimo 3): `captura-1-login`, `captura-2-inicio` e `captura-3-player`, em `/mnt/project-files/amazon/` (arquivos do projeto, fora do git).
 
 ## Aparelhos
 Fire TV com Fire OS 6, 7, 8, 14 e 16. Não marcar tablets Fire. Fire TV com Vega OS (Stick HD 2026, 4K 2026, 4K Select): enviar o `.vpkg` de `tv/vega` na mesma ficha.
