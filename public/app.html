@@ -517,7 +517,7 @@ addEventListener('keydown',e=>{if(!/^[0-9]$/.test(e.key))return;
 let DIR=1,SEEN=Date.now();   /* sentido da ultima troca; ultimo uso (parado no inicio, para de baixar) */
 ['keydown','pointerdown','pointermove'].forEach(k=>addEventListener(k,()=>{SEEN=Date.now()},{capture:true,passive:true}));
 const WARM={h:null,u:null,t:0,ready:false,pend:null,pu:null,
-  gate(){const c=navigator.connection||{};return ME.d&&ME.pref('preload',true)&&!document.hidden&&navigator.onLine&&!/(^|-)(2g|3g)$/.test(c.effectiveType||'')&&!c.saveData&&c.type!=='cellular'&&window.Hls&&Hls.isSupported()},
+  gate(){const c=navigator.connection||{};return !(navigator.deviceMemory<=1)&&ME.d&&ME.pref('preload',true)&&!document.hidden&&navigator.onLine&&!/(^|-)(2g|3g)$/.test(c.effectiveType||'')&&!c.saveData&&c.type!=='cellular'&&window.Hls&&Hls.isSupported()},
   kill(h){if(h){try{h.destroy()}catch{}}},
   clear(){this.kill(this.h);this.kill(this.pend);this.h=this.pend=null;this.u=this.pu=null;this.ready=false},
   /* mantem sempre um canal "quente": o substituto carrega em paralelo e so troca quando ficar pronto */

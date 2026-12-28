@@ -9,7 +9,7 @@ e o passo a passo da Brightcove (tamanhos das imagens). Conferido em 26/12/2026.
 |---|---|
 | App ID | `br.com.telecomconnect.tv` (nao pode mudar depois) |
 | Plataforma | webOS TV 5.0 (2020) ou mais nova; resolucao 1920x1080 |
-| File | `br.com.telecomconnect.tv_1.4.0_all.ipk` |
+| File | `br.com.telecomconnect.tv_1.5.0_all.ipk` |
 | App Icon (400x400) | `icone-400.png` |
 | App Tile Color | `#02257C` |
 | Primary Screenshot (1280x720) | tela inicial com canais: **falta**, precisa do login de teste |
