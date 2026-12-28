@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+.bundle/
+buildinfo.json
+# gerados por build-web.js a partir de ../../public
+assets/index.html
+assets/vendor/
+assets/assets/
+assets/raw/

@@ -39,4 +39,4 @@ OK ou Play/Pause pausa e retoma. O conteúdo é ao vivo: avançar e retroceder n
 - Capturas 1920x1080 (mínimo 3): login pronta em `docs/google-play/captura-tv-login.jpg`; faltam lista de canais e player, com login real.
 
 ## Aparelhos
-Fire TV com Fire OS 6, 7, 8, 14 e 16. Não marcar tablets Fire. Vega OS exige outro pacote.
+Fire TV com Fire OS 6, 7, 8, 14 e 16. Não marcar tablets Fire. Fire TV com Vega OS (Stick HD 2026, 4K 2026, 4K Select): enviar o `.vpkg` de `tv/vega` na mesma ficha.

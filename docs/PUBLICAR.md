@@ -8,7 +8,7 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 | Android (celular/tablet) | `dist/release/connect-tv-1.8.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
 | Fire TV / Fire Stick com Fire OS | `dist/release/connect-tv-1.8.apk` | Amazon Appstore | developer.amazon.com (gratis) |
-| Fire TV Stick com Vega OS (HD 2026, 4K 2026, 4K Select) | ainda nao existe (exige pacote `.vpkg`) | Amazon Appstore | a mesma |
+| Fire TV Stick com Vega OS (HD 2026, 4K 2026, 4K Select) | `tv/vega/build/armv7-release/connecttv_armv7.vpkg` (ver `tv/vega/README.md`) | Amazon Appstore | a mesma |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
 | LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.5.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
