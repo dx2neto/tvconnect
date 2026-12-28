@@ -5,8 +5,16 @@ Connect TV (`POST /auth`), lista de canais por categoria (`GET /channels?t=`), s
 adulto, e player HLS (`/media/...playlist.m3u8?t=`). Usuario e senha ficam salvos na Roku
 para renovar o token (5h) sozinho.
 
+Desempenho e experiencia (1.1):
+- Abre na hora: a lista de canais fica guardada na Roku e e atualizada em segundo plano.
+- Volta no ultimo canal assistido (foco na lista ao abrir).
+- Se o ao vivo cair, reconecta sozinho (renova o token e tenta de novo ate 3 vezes).
+- Manda a qualidade (tempo para abrir, travamentos, tempo assistido) para o painel `/admin`,
+  como plataforma `roku`.
+- Le `/api/config` do painel: manutencao, canais ocultos e contato de suporte.
+
 Controle remoto: OK assiste, Voltar volta para a lista, Cima/Baixo troca de canal durante o
-video, `*` na lista sai da conta. Suporta deep link (`contentId` = uid do canal).
+video, OK mostra o canal atual, `*` na lista sai da conta. Suporta deep link (`contentId` = uid do canal).
 
 ## Empacotar
 O zip precisa ter o `manifest` na raiz:

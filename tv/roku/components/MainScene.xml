@@ -50,5 +50,7 @@
       </Label>
     </Group>
     <Timer id="bannerTimer" duration="4" />
+    <Timer id="retryTimer" duration="2" />
+    <Timer id="statsTimer" duration="300" repeat="true" />
   </children>
 </component>

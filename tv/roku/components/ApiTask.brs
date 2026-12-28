@@ -5,6 +5,8 @@ end sub
 
 sub doRequest()
     req = m.top.request
+    m.timeout = 20000
+    if req.timeout <> invalid then m.timeout = req.timeout
     base = req.base
     out = { action: req.action, code: 0, data: invalid }
     if req.action = "login"
@@ -13,11 +15,17 @@ sub doRequest()
     else if req.action = "channels"
         x = CreateObject("roUrlTransfer")
         r = http("GET", base + "/channels?t=" + x.Escape(req.token), "")
+        ' guarda a lista para a proxima abertura ser instantanea
+        if r.code = 200 and r.body <> invalid and Len(r.body) > 2 then WriteAsciiFile("cachefs:/channels.json", r.body)
+    else if req.action = "get"
+        r = http("GET", req.url, "")
+    else if req.action = "post"
+        r = http("POST", req.url, req.body)
     else
         r = { code: 0, body: "" }
     end if
     out.code = r.code
-    if r.body <> invalid and r.body <> "" then out.data = ParseJson(r.body)
+    if req.action <> "post" and r.body <> invalid and r.body <> "" then out.data = ParseJson(r.body)
     m.top.response = out
 end sub
 
@@ -38,7 +46,7 @@ function http(method as String, url as String, body as String) as Object
         ok = x.AsyncGetToString()
     end if
     if not ok then return { code: 0, body: "" }
-    msg = Wait(20000, port)
+    msg = Wait(m.timeout, port)
     if Type(msg) <> "roUrlEvent"
         x.AsyncCancel()
         return { code: 0, body: "" }
