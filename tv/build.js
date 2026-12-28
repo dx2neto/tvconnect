@@ -1,6 +1,6 @@
 // Gera os pacotes de Smart TV a partir de ../public/app.html
 //   dist/tv/tizen  -> Samsung (assinar e empacotar no Tizen Studio; sai tambem um .wgt sem assinatura)
-//   dist/tv/webos  -> LG (empacotar com "ares-package dist/tv/webos")
+//   dist/tv/webos e dist/tv/webos-720 -> LG 4K e LG Full HD (empacotar cada um com "ares-package")
 const fs = require('fs'), path = require('path'), esbuild = require('esbuild');
 const SRC = path.join(__dirname, '..', 'public'), DIST = path.join(__dirname, '..', 'dist', 'tv');
 const SERVER = process.env.CONNECT_SERVER || 'https://tvconnect.com.br';
@@ -23,3 +23,10 @@ for (const [name, extra] of [['tizen', ['config.xml', 'icon.png']], ['webos', ['
   fs.writeFileSync(path.join(out, 'index.html'), html);
   console.log('ok', out);
 }
+// LG: TVs Full HD usam pacote proprio, de 1280x720 (o de 1920x1080 so vai para as TVs 4K). Mesmo app, reduzido na mesma proporcao
+const HD = path.join(DIST, 'webos-720');
+fs.rmSync(HD, { recursive: true, force: true }); fs.cpSync(path.join(DIST, 'webos'), HD, { recursive: true });
+const info = JSON.parse(fs.readFileSync(path.join(HD, 'appinfo.json'), 'utf8')); info.resolution = '1280x720';
+fs.writeFileSync(path.join(HD, 'appinfo.json'), JSON.stringify(info, null, 2) + '\n');
+fs.writeFileSync(path.join(HD, 'index.html'), html.replace('</head>', '<style>html{zoom:.66667}</style>\n</head>'));
+console.log('ok', HD);
