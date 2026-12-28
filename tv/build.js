@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), esbuild = require('esbuild');
 const SRC = path.join(__dirname, '..', 'public'), DIST = path.join(__dirname, '..', 'dist', 'tv');
 const SERVER = process.env.CONNECT_SERVER || 'https://tvconnect.com.br';
-let html = fs.readFileSync(path.join(SRC, 'app.html'), 'utf8');
+let html = require('../embutir-politica')(fs.readFileSync(path.join(SRC, 'app.html'), 'utf8'));
 // TVs antigas tem navegador antigo: converte o JavaScript do app para um alvo compativel
 html = html.replace(/<script>([\s\S]*?)<\/script>/, (_, js) =>
   `<script>window.CONNECT_TELEMETRY=${JSON.stringify(SERVER)};</script>\n<script>${esbuild.transformSync(js, { target: ['chrome53'], minify: false }).code.replace(/<\/script/g, '<\\/script')}</script>`);
