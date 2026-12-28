@@ -173,6 +173,11 @@ body.tv .sheet{border-radius:22px}
 .sbody h4{margin:14px 0 10px;font-size:1.02em}
 .shint{color:var(--mut);padding:14px 2px;font-size:.92em;line-height:1.4}
 .shint b{color:var(--txt)}
+#policy{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column}
+#policy.on{display:flex}
+#ptext>*{max-width:760px;margin-left:auto;margin-right:auto}#ptext h1{display:none}#ptext h2{margin-top:22px;margin-bottom:8px;font-size:1.1em;color:var(--accent)}
+#ptext p,#ptext li{color:var(--mut);line-height:1.6;margin-bottom:8px}#ptext ul{padding-left:20px}#ptext small{display:block;color:var(--mut);margin-bottom:12px}#ptext b{color:var(--txt)}#ptext a{color:inherit;pointer-events:none}
+.plink{color:var(--accent);text-decoration:underline;padding:6px 4px;border-radius:6px;outline:0;font-size:inherit}.plink:focus{box-shadow:0 0 0 3px var(--accent)}
 #numbox{position:fixed;top:calc(24px + env(safe-area-inset-top));right:24px;z-index:90;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);padding:14px 24px;border-radius:18px;font-size:2.4em;font-weight:800;display:none;text-align:center;border:1px solid var(--line)}
 #numbox.on{display:block}#numbox small{display:block;font-size:.34em;color:var(--accent);margin-top:2px;font-weight:700}
 .keep{outline:0}.keep:focus-within{color:var(--txt)}.keep:focus{color:var(--txt);border-radius:8px;box-shadow:0 0 0 3px var(--accent)}
@@ -224,7 +229,7 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
     <label class="keep" tabindex="0"><input id="lk" tabindex="-1" type="checkbox" checked> Manter conectado neste aparelho</label>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn main" id="lbtn" type="submit"><span id="lbtx">Entrar</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
-    <div class="foot">Problemas para entrar? Fale com a Connect Telecom<span id="sup"></span>.</div>
+    <div class="foot">Problemas para entrar? Fale com a Connect Telecom<span id="sup"></span>.<br><button type="button" class="plink" tabindex="0" onclick="openPolicy()">Política de privacidade</button></div>
   </form>
 </section>
 
@@ -271,6 +276,9 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
 <section id="search"><div class="shead"><button class="ico" onclick="closeSearch()" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
   <label class="inp"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="sq" placeholder="Nome, número ou categoria" oninput="runSearch()" autocomplete="off" spellcheck="false" autocapitalize="none"></label></div>
   <div class="sbody" id="sres"></div></section>
+<!-- politica de privacidade dentro do app (exigencia das lojas). Os builds dos apps colocam aqui o texto de privacidade.html -->
+<section id="policy" role="dialog" aria-label="Política de privacidade"><div class="shead"><button class="ico" onclick="closePolicy()" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><b>Política de privacidade</b></div>
+  <div class="sbody" id="ptext"></div></section>
 <div id="numbox"></div>
 <div class="gate" id="gate" role="alertdialog" aria-labelledby="gt"><div><img class="brandlogo" src="assets/logo.png" alt="Connect"><h2 id="gt"></h2><p id="gx"></p>
   <button class="btn main" id="gb" onclick="gateAction()"></button><button class="btn ghost2" id="gl" onclick="gateLater()">Agora não</button></div></div>
@@ -279,6 +287,7 @@ body.tv .hero h3,body.tv .hero small{max-width:calc(100% - 200px)}
   <label class="keep" tabindex="0"><input type="checkbox" id="pr1" onchange="ME.setPref('autoResume',this.checked)"> Abrir direto no último canal</label>
   <label class="keep" tabindex="0"><input type="checkbox" id="pr2" onchange="ME.setPref('preload',this.checked);if(!this.checked)WARM.clear()"> Zapping rápido (pré-carrega o próximo canal)</label>
   <button class="btn ghost2" onclick="clearMine()">Limpar favoritos e histórico</button>
+  <button class="btn ghost2" onclick="openPolicy()">Política de privacidade</button>
   <button class="btn out" onclick="logout()">Sair da conta</button>
   <button class="btn ghost2" onclick="closeAccount()">Fechar</button>
 </div></div>
@@ -369,6 +378,13 @@ async function doLogin(e){
 }
 function logout(){ME.d&&ME.save();ME.d=null;S.clear();localStorage.removeItem(CK);CH=[];CHALL=[];RET=null;stop();resumed=false;closeAccount();history.replaceState(null,'','#/login');route()}
 function openAccount(){const s=S.get();if(!s)return;$('pr1').checked=ME.pref('autoResume',document.body.classList.contains('tv'));$('pr2').checked=ME.pref('preload',true);$('suser').textContent=s.user;$('sav').textContent=s.user[0].toUpperCase();$('sheet').classList.add('on');const b=document.querySelector('#sheet .btn');b&&b.focus()}
+let PBACK=null;
+async function openPolicy(){PBACK=document.activeElement;const b=$('ptext');$('policy').classList.add('on');document.querySelector('#policy .ico').focus();
+  if(!b.children.length){b.textContent='Carregando…';   /* so na web: nos apps o texto ja vem junto */
+    try{const r=await fetch('/privacidade');if(!r.ok)throw 0;b.innerHTML=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('main').innerHTML}
+    catch(e){b.textContent='Não foi possível abrir agora. Veja em tvconnect.com.br/privacidade.'}}
+  b.scrollTop=0}
+function closePolicy(){$('policy').classList.remove('on');PBACK&&PBACK.focus();PBACK=null}
 function closeAccount(){$('sheet').classList.remove('on')}
 
 /* ---------- telas ---------- */
@@ -724,8 +740,11 @@ addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||!ovHidden
   if(e.key==='Enter'&&numBuf)return;
   if(/^(Arrow(Up|Down|Left|Right)|Enter| )$/.test(e.key)){if(e.key==='Enter')togglePlay();else poke();e.preventDefault();e.stopImmediatePropagation()}},true);
 /* Voltar: fecha o que estiver aberto. Devolve false quando nao ha para onde voltar (o app Android usa isso para sair) */
-function goBack(){if(GATE==='nova'){gateLater();return true}if(GATE)return false;if($('qpanel').classList.contains('on')){closeQ();return true}if($('search').classList.contains('on')){closeSearch();return true}
+function goBack(){if($('policy').classList.contains('on')){closePolicy();return true}if(GATE==='nova'){gateLater();return true}if(GATE)return false;if($('qpanel').classList.contains('on')){closeQ();return true}if($('search').classList.contains('on')){closeSearch();return true}
   if($('sheet').classList.contains('on')){closeAccount();return true}if($('play').classList.contains('on')){go('home');return true}return false}
+/* politica aberta: as setas rolam o texto */
+addEventListener('keydown',e=>{if(!$('policy').classList.contains('on')||!/^(Arrow|Page|Channel)/.test(e.key))return;
+  if(/Up$|Down$/.test(e.key))$('ptext').scrollBy({top:(/Up$/.test(e.key)?-1:1)*$('ptext').clientHeight*.6,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()},true);
 /* navegação por controle remoto (setas) */
 addEventListener('keydown',e=>{
   /* num campo de texto, so sair (cima/baixo) e voltar; o resto e do teclado */
