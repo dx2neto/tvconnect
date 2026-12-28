@@ -50,4 +50,21 @@
     if (document.hidden) { resume = !v.paused; v.pause(); }
     else if (resume && document.getElementById('play').classList.contains('on')) { var p = v.play(); if (p) p.catch(function () {}); }
   });
+
+  /* 4. Teclado virtual da Samsung: "Concluir" (65376) leva ao proximo passo e "Cancelar" (65385, tambem o Voltar com o
+     teclado aberto) so fecha o teclado, sem contar como Voltar do app.
+     https://developer.samsung.com/smarttv/develop/guides/user-interaction/keyboardime.html */
+  var $ = function (id) { return document.getElementById(id); }, user = $('lu'), pass = $('lp'), search = $('sq');
+  addEventListener('keydown', function (e) {
+    if (e.keyCode === 65385) { e.stopImmediatePropagation(); return; }
+    if (e.keyCode !== 65376) return;
+    e.stopImmediatePropagation();
+    if (e.target === user) { if (user.value.trim()) pass.focus(); }
+    else if (e.target === pass) { pass.blur(); $('lbtn').focus(); if (pass.value) $('lbtn').click(); }
+    else if (e.target === search) { var c = document.querySelector('#sres .card'); if (c) { search.blur(); c.focus(); } }
+  }, true);
+  /* algumas TVs enviam o formulario ao concluir o usuario: vai para a senha em vez de mostrar erro */
+  addEventListener('submit', function (e) {
+    if (user.value.trim() && !pass.value && document.activeElement === user) { e.preventDefault(); e.stopImmediatePropagation(); pass.focus(); }
+  }, true);
 })();

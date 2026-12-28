@@ -5,7 +5,8 @@ Para mandar a loja, o pacote precisa ser assinado no Tizen Studio com certificad
 Guarde o certificado de autor e a senha: toda atualizacao exige o mesmo.
 
 `samsung.js` entra so neste pacote e cobre exigencias da loja: protetor de tela desligado durante o video,
-aviso de internet caida e video parado ao sair do app. Ele usa os ids `v` e `play` de `public/app.html`.
+aviso de internet caida, video parado ao sair do app e teclas Concluir/Cancelar do teclado virtual.
+Ele usa os ids `v`, `play`, `lu`, `lp`, `lbtn`, `sq` e `sres` de `public/app.html`.
 
 ## O que a loja exige
 - Conta no TV Seller Office (https://seller.samsungapps.com/tv/). Vendedor comum so publica nos Estados Unidos.
