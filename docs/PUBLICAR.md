@@ -5,11 +5,12 @@ Um unico codigo (`public/app.html`) gera todos os aplicativos. A gerencia de tod
 
 | Plataforma | Arquivo | Loja | Conta |
 |---|---|---|---|
-| Android (celular/tablet) | `dist/release/connect-tv-1.5.aab` | Google Play | Play Console (US$ 25, unica vez) |
+| Android (celular/tablet) | `dist/release/connect-tv-1.8.aab` | Google Play | Play Console (US$ 25, unica vez) |
 | Android TV / Google TV | o mesmo `.aab` | Google Play | a mesma; ative "Android TV" em Configuracao avancada > Formatos |
-| Fire TV / Fire Stick | `dist/release/connect-tv-1.5.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV / Fire Stick com Fire OS | `dist/release/connect-tv-1.8.apk` | Amazon Appstore | developer.amazon.com (gratis) |
+| Fire TV Stick com Vega OS (HD 2026, 4K 2026, 4K Select) | `tv/vega/build/armv7-release/connecttv_armv7.vpkg` (ver `tv/vega/README.md`) | Amazon Appstore | a mesma |
 | Samsung (Tizen) | `dist/tv/tizen/` | Samsung Apps TV | seller.samsungapps.com/tv (gratis; conta de parceiro para publicar no Brasil) |
-| LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.1.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
+| LG (webOS) | `dist/tv/br.com.telecomconnect.tv_1.5.0_all.ipk` | LG Content Store | seller.lgappstv.com (gratis) |
 | iPhone / iPad | projeto `mobile/ios` | App Store | Apple Developer (US$ 99/ano) + Mac com Xcode |
 | Roku | `dist/connect-tv-roku.zip` (de `tv/roku`) | Roku Channel Store | developer.roku.com (gratis) |
 | Navegador / PWA | `https://tvconnect.com.br/app` | (sem loja) | - |
@@ -30,12 +31,20 @@ A **Roku** tem app proprio em BrightScript em `tv/roku` (veja `tv/roku/README.md
   extra de qualidade para TV (navegacao so com controle, sem exigir toque).
 - Conta pessoal nova na Play: teste fechado com pelo menos 12 testadores por 14 dias antes de produção.
 
+## Fire TV: requisitos da Amazon
+- Enviar a **1.8 ou mais nova** (pausa com o HDMI desligado, tela acesa enquanto toca, nada toca fora da tela):
+  sao criterios de teste da Amazon.
+- A Amazon troca a nossa assinatura pela dela. Quem instalou o APK direto precisa desinstalar antes de instalar pela loja.
+- No console, marcar so os aparelhos Fire TV (nao os tablets Fire). Login de teste e obrigatorio: sem ele o app e reprovado.
+- Imagens: `docs/amazon/` (icone 1280x720, fundo 1920x1080, icones 512 e 114). Minimo de 3 capturas 1920x1080.
+- No painel /admin, aba Aplicativos, o link de atualizacao do Fire TV deve apontar para a pagina do app na Amazon, nao para o APK.
+
 ## Gerar os pacotes
 - Android: `cd mobile && npm run build:web && npx cap sync android && cd android && ./gradlew bundleRelease -PminSdk=24` (Play, Android 7+) e `./gradlew assembleRelease` (APK direto, Android 6+)
 - Roku: `cd tv/roku && zip -r ../../dist/connect-tv-roku.zip manifest source components images`
   (no Windows: `Compress-Archive -Path tv\roku\manifest,tv\roku\source,tv\roku\components,tv\roku\images -DestinationPath dist\connect-tv-roku.zip`)
 - Smart TVs: `cd tv && npm install && npm run build` (gera `dist/tv/tizen` e `dist/tv/webos`)
-- LG: `npx ares-package ../dist/tv/webos -o ../dist/tv`
+- LG: `npx -p @webos-tools/cli ares-package ../dist/tv/webos -o ../dist/tv` (passo a passo da loja em `docs/lg/LEIA-ME.md`)
 - Samsung: abra `dist/tv/tizen` no Tizen Studio, crie o certificado Samsung (Certificate Manager)
   e use Build Signed Package. O `.wgt` sem assinatura em `dist/tv` serve so para conferencia.
 
@@ -65,8 +74,8 @@ Aplicativo exclusivo para assinantes Connect Telecom.
 
 ## Limites conhecidos
 - Testado em navegador simulando Samsung e LG (teclas do controle, login, video). Nao testado em TV fisica.
-- TVs anteriores a 2022 tem navegador antigo: o JavaScript e convertido no build, mas o visual
-  (CSS) pode precisar de ajustes. Teste num aparelho antigo antes de enviar para a loja.
+- TVs anteriores a 2022 tem navegador antigo: o build converte o JavaScript e o CSS (`tv/tv.css`, `tv/compat.js`).
+  Telas conferidas no Chromium 68, 79 e 87 (webOS 5, 6 e 22). O Chromium 53 (webOS 4, 2018-2019) nao foi testado.
 
 ## Pagina de downloads (tvconnect.com.br/downloads)
 Coloque os pacotes na pasta `download/` do servidor (`/www/wwwroot/tvconnect/download`), pelo
